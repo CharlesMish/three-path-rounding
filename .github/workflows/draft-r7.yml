@@ -1,5 +1,5 @@
 name: Prepare the R7 draft
-# Run once, when this workflow is added immediately after the verified R7 tree.
+# Run once, on the indicated setup commit. Only fetch the verified R7 tree.
 # A maintainer reviews the three assets and publishes the release separately.
 on:
   push:
@@ -10,7 +10,7 @@ permissions: {}
 
 jobs:
   draft:
-    if: github.repository == 'CharlesMish/three-path-rounding' && github.event.before == '0f12f0b094c9dedd55fc15c1d3552725a60d8a57'
+    if: github.repository == 'CharlesMish/three-path-rounding' && github.event.before == '0ab44f3636df96d2433305dbef186d5d85dbf8f8'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -28,7 +28,7 @@ jobs:
           repo="$GITHUB_REPOSITORY"
           for path in "r7/$paper.pdf" "$paper.zip"; do
             gh api "repos/$repo/contents/$path?ref=$REV" \
-              -H "Accept: application/vnd.github.raw+json" > "${path##*/}"
+              --jq .content | base64 --decode > "${path##*/}"
           done
           cat > SHA256SUMS <<'HASHES'
           bb8733ba4c96af6203512a00a3e6b9842cffd485300168b9c0a1728eba328113  MIRROR-Three-Direct-r7.pdf
