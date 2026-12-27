@@ -1,0 +1,7 @@
+default 62 branches (integer, Appendix B, direct note) {('blue', 'blue', 'blue'): 29, ('rounded', 'rounded', 'rounded'): 31, ('two', 'two', 'red'): 1, ('two', 'two', 'two'): 1}
+reviewed 62 branches (integer, Appendix B, direct note) {('blue', 'blue', 'blue'): 29, ('red', 'red', 'red'): 2, ('rounded', 'rounded', 'rounded'): 22, ('two', 'two', 'red'): 1, ('two', 'two', 'two'): 8}
+D,d 6 4 choices ('red', 'two', 'red') errors 5/6 5/6 5/6 triples 48 valid 17 best 3
+D,d 12 8 choices ('two', 'two', 'red') errors 5/6 5/6 5/6 triples 48 valid 17 best 6
+D,d 8 5 choices ('two', 'two', 'two') errors 7/8 7/8 7/8 triples 27 valid 11 best 4
+Family trials 730 {('red', 'two', 'red'): 185, ('two', 'two', 'red'): 185, ('two', 'two', 'two'): 360}
+All assertions passed

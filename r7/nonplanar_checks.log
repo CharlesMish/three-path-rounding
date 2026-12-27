@@ -1,0 +1,7 @@
+Two K3,3 subgraphs, 49 arcs
+Supplied start: 3 defects, 9/8. Pivot 2, gate 6, anchor 8. Final error 1
+Same counts, fixed decomposition: both F choices give 11/8. After splicing: 1.
+Fresh rounding: no defects, error 3/4
+Fixed exterior and red middle arm, prefix assignments 2592 two-part repairs 2592
+Return X to Y to X, z=t, v=w False error 1
+Return X to Y to X, z=t, v=w True error 1

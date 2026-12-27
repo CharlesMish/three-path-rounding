@@ -1,0 +1,4 @@
+* text=auto eol=lf
+r7/** -text
+*.zip binary
+*.pdf binary

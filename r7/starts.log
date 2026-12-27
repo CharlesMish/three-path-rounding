@@ -1,0 +1,17 @@
+cutoff_five {'blue': 1, 'needed_later': 0, 'tested': 2, 'triples': 36, 'two': 1, 'valid': 13}
+early_anchor {'blue': 15, 'needed_later': 0, 'tested': 17, 'triples': 576, 'two': 2, 'valid': 61}
+full_loss {'blue': 6, 'needed_later': 0, 'tested': 7, 'triples': 392, 'two': 1, 'valid': 50}
+spill_twice {'blue': 20, 'needed_later': 1, 'tested': 21, 'triples': 432, 'two': 1, 'valid': 78}
+two_returns {'blue': 2, 'needed_later': 0, 'red': 1, 'tested': 3, 'triples': 180, 'valid': 43}
+split_four {'blue': 2, 'needed_later': 0, 'red': 2, 'tested': 4, 'triples': 48, 'valid': 17}
+both_need_lift {'blue': 1, 'needed_later': 0, 'tested': 2, 'triples': 27, 'two': 1, 'valid': 11}
+total {'blue': 47, 'needed_later': 1, 'red': 3, 'tested': 56, 'triples': 1691, 'two': 6, 'valid': 273}
+custom x 3/2 initial red alone rounds 0 error 1
+custom x 1770887431076116955137/1180591620717411303424 initial red alone rounds 1 error 1180591620717411303425/2361183241434822606848
+custom x 8/5 initial red alone rounds 1 error 11/20
+custom x 2361183241434822606847/1180591620717411303424 initial red alone rounds 1 error 1770887431076116955135/2361183241434822606848
+custom x 2 initial red alone rounds 1 error 3/4
+sharp family r 1/1180591620717411303425 epsilon 1/5902958103587056517125 error 5902958103587056517124/5902958103587056517125
+sharp family r 1/11 epsilon 1/55 error 54/55
+sharp family r 5/8 epsilon 1/8 error 7/8
+sharp family r 1180591620717411303424/1180591620717411303425 epsilon 1/3541774862152233910275 error 3541774862152233910274/3541774862152233910275

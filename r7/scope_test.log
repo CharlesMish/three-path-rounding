@@ -1,0 +1,5 @@
+forwarding triples 2 start 9/25 repaired 9/25 optimum 9/25
+forwarding_defect triples 12 start 5/4 repaired 1/2 optimum 1/2
+ordered assignments 6342 by number forwarding [(0, 90), (1, 1880), (2, 4372)]
+ordinary Y deficit ['A', 'H', 'm', 'v'] 1 with raised vw 0
+ordinary Y deficit ['A', 'B', 'H', 'm', 'v'] 1 with raised vw 0

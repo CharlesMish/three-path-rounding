@@ -1,0 +1,6 @@
+d 1 D up to 5 {'affected': 1235, 'all_bad': 0, 'blue': 1624, 'graphs': 10216, 'repaired': 1624, 'triples': 39991}
+d 2 D up to 5 {'affected': 2048, 'all_bad': 0, 'blue': 3066, 'graphs': 21928, 'repaired': 3066, 'triples': 135509}
+d 3 D up to 5 {'affected': 1612, 'all_bad': 0, 'blue': 2656, 'graphs': 38020, 'repaired': 2656, 'triples': 292732}
+d 4 D up to 5 {'graphs': 54360, 'triples': 481936}
+d 5 D up to 5 {'graphs': 55566, 'triples': 549568}
+Combined {'affected': 4895, 'all_bad': 0, 'blue': 7346, 'graphs': 180090, 'repaired': 7346, 'triples': 1499736}

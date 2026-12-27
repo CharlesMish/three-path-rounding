@@ -1,0 +1,9 @@
+d 1 D up to 8 {'affected': 16800, 'all_bad': 0, 'blue': 27902, 'graphs': 86588, 'repaired': 27902, 'triples': 445768}
+d 2 D up to 8 {'affected': 36088, 'all_bad': 0, 'blue': 67782, 'graphs': 182882, 'repaired': 67782, 'triples': 1461859}
+d 3 D up to 8 {'affected': 51831, 'all_bad': 0, 'blue': 104440, 'graphs': 319960, 'repaired': 104440, 'triples': 3150629}
+d 4 D up to 8 {'affected': 57698, 'all_bad': 0, 'blue': 122344, 'graphs': 497795, 'repaired': 122344, 'triples': 5557405}
+d 5 D up to 8 {'affected': 48994, 'all_bad': 0, 'blue': 108476, 'graphs': 705110, 'repaired': 108476, 'triples': 8578229}
+d 6 D up to 8 {'affected': 26138, 'all_bad': 0, 'blue': 60186, 'graphs': 904372, 'repaired': 60186, 'triples': 11740757}
+d 7 D up to 8 {'graphs': 1005048, 'triples': 13762728}
+d 8 D up to 8 {'graphs': 820125, 'triples': 11766252}
+Combined {'affected': 237549, 'all_bad': 0, 'blue': 491130, 'graphs': 4521880, 'repaired': 491130, 'triples': 56463627}

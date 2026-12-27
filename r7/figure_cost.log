@@ -1,0 +1,3 @@
+Nine edges. Charged edges ['sA', 'sQ', 'uB']
+Both B paths use su. Free A and Q give 40 on su.
+Eight routings. Reference cost 58. Best admissible cost 60, attainable with maximum error 6.

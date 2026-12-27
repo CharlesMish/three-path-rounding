@@ -1,0 +1,10 @@
+root orders exchange-feasible-orders unique-violations order-cut-pairs later-repairs
+cutoff_five 18 0 2 36 0
+early_anchor 6 0 2 12 0
+full_loss 12 0 2 24 0
+spill_split 18 0 2 36 0
+spill_heavy 18 0 2 36 0
+spill_twice 84 0 16 1344 1344
+two_returns 1404 1404 0 0 0
+both_need_lift 605 0 4 2420 0
+Totals 2165 1404 30 3908 1344

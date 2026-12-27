@@ -1,0 +1,500 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{amsmath,amssymb,booktabs,fancyhdr}
+\usepackage[no-math]{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Lato}
+\usepackage[margin=.935in,top=.95in,bottom=.90in,headheight=15pt,headsep=17pt,footskip=29pt]{geometry}
+\usepackage{microtype,xcolor,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{hyperref,bookmark}
+\definecolor{ink}{HTML}{172D43}
+\definecolor{slate}{HTML}{425A6B}
+\definecolor{teal}{HTML}{006860}
+\definecolor{blu}{HTML}{1A5898}
+\definecolor{rust}{HTML}{AB3B22}
+\definecolor{mist}{HTML}{E9F5F1}
+\definecolor{faint}{HTML}{F0F4F7}
+\definecolor{rulecol}{HTML}{B1C3C7}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Three paths with two equal largest demands},pdfauthor={Charles Mish},pdfsubject={Two-sided discrepancy for three unsplittable demands}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\bfseries\color{teal}CHARLES MISH}
+\fancyhead[R]{\small\sffamily\color{slate}\nouppercase{\leftmark}}
+\newcommand{\feet}{\fancyfoot[L]{\footnotesize\sffamily\color{slate}Working paper\enspace /\enspace 27 December 2026\enspace /\enspace Revision 7}\fancyfoot[R]{\sffamily\small\bfseries\color{teal}\thepage}}
+\feet
+\fancypagestyle{plainfirst}{\fancyhf{}\feet\renewcommand{\headrulewidth}{0pt}}
+\renewcommand{\headrule}{\color{rulecol}\hrule height \headrulewidth width\headwidth}
+\renewcommand{\headrulewidth}{0.5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus .6pt minus .6pt}
+\setlength{\emergencystretch}{1.4em}
+\linespread{1.045}
+\newcommand{\hd}[2]{\par\addvspace{7pt}\pdfbookmark[1]{#1. #2}{sec#1}\markboth{Three paths with two equal largest demands}{}{\fontsize{16}{19}\selectfont\sffamily\bfseries\color{ink}\textcolor{teal}{#1}\quad #2}\par\smallskip}
+\newcommand{\lead}[1]{\textcolor{teal}{\textbf{#1}}\enspace}
+\newcommand{\dv}{\operatorname{div}}
+\newcommand{\IN}{\operatorname{in}}
+\newcommand{\OUT}{\operatorname{out}}
+\newcommand{\m}[1]{\mathbf{1}_{#1}}
+\newcommand{\step}[1]{\textbf{#1}\enspace}
+\newcommand{\captionline}[2]{\par{\sffamily\small\color{slate}\textcolor{teal}{\bfseries Figure #1}\enspace #2\par}}
+\newcommand{\minihead}[1]{{\sffamily\footnotesize\bfseries\color{slate}#1}}
+\tikzset{plot/.style={x=1cm,y=1cm,>=Stealth,every node/.style={font=\small,text=ink}},
+pt/.style={circle,draw=ink,fill=white,minimum size=5.4mm,inner sep=0.3pt,line width=.67pt},
+dot/.style={circle,draw=ink,fill=white,minimum size=3mm,inner sep=0pt},
+ar/.style={->,draw=ink,line width=.78pt},run/.style={ar,dashed},
+note/.style={font=\sffamily\small,text=slate}, hint/.style={font=\sffamily\bfseries\footnotesize,text=teal},
+lab/.style={font=\small,fill=white,inner sep=1.4pt},
+region/.style={fill=mist,draw=teal,rounded corners=4pt,line width=.55pt}}
+\newenvironment{panel}{\par\begingroup\centering\setlength{\parskip}{0pt}\smallskip}{\par\endgroup}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{5pt}
+
+
+\thispagestyle{plainfirst}
+{\small\sffamily\bfseries\color{teal} DRAFT FOR INDEPENDENT REVIEW\hfill Charles Mish}\par
+\vspace{2pt}{\color{teal}\hrule height .85pt}\vspace{11pt}
+{\fontsize{21}{24}\selectfont\bfseries\color{ink}Three paths with two equal largest demands\par}
+{\large\sffamily\color{slate}Two-sided rounding on an acyclic network\par}
+\vspace{4pt}
+\lead{Abstract.} We propose a constructive proof of the two-sided rounding bound for demands $(1,1,r)$ with $0<r\le1$. Each demand takes one path in the support of the original flow, and the load on every edge changes by at most one in absolute value. After rounding the number of paths on each edge, the only possible violation occurs when the smaller demand travels alone on a heavy edge. We try to send a unit demand with it. If this exchange fails, the violating cut isolates a region with one entrance. Rounding on each side moves any remaining violation strictly downstream.
+
+\hd{1}{Statement and scope}
+
+\lead{Theorem 1.} Let $G=(V,E)$ be a finite directed acyclic multigraph with source $s$ and three distinct terminal sinks $A,B,Q$, all distinct from $s$. Let $x$ be a nonnegative real flow of value $2+r$ delivering $1,1,r$ to these sinks, respectively, where $0<r\le1$. Each sink has outdegree zero and all other vertices except $s$ conserve flow. There are paths $P_A,P_B,P_Q$ from $s$ to their respective sinks, using only edges of positive load, such that on every edge $i$,
+\[
+ \big| \m{P_A}(i)+\m{P_B}(i)+r\m{P_Q}(i)-x(i)\big|\le1 .
+\]
+Here $\m{P}$ is the edge indicator of $P$. Put $N=\#\{i:1+r<x(i)<2\}$. With exact arithmetic and comparisons, at most $1+4N$ integral bounded-flow computations suffice. If every load belongs to $\frac1D\mathbb Z$ and $r=d/D$ for integers $1\le d\le D$ with $d\le4$, at most three suffice.
+
+\lead{Corollary 1 (net demands).} The same conclusion and computation bounds hold if a destination may forward flow, with each demand defined as inflow minus outflow. For each forwarding destination $T$ of demand $b_T$, add a private leaf $T'$ and an edge $T\to T'$ of load $b_T$. Now $T$ conserves flow. Apply the terminal theorem with $T'$ replacing $T$. Only its designated path can use the new edge, so that edge has zero error. Removing it preserves every original edge load on the chosen paths. The extension preserves acyclicity, the grid and $N$, since $b_T\le1$.
+
+\lead{Relation to prior work.} Morell and Skutella proposed the two-sided bound \hyperlink{ref1}{[1, Conjecture 1]}. Liu and Reis restated it for DAGs \hyperlink{ref2}{[2, Conjecture 6]}. B\'erczi, Liu, Reis and Tarnawski disproved the general assertion \hyperlink{ref3}{[3, Theorem 17]} using $4k+1$ terminals for $k\ge4$. Kumar and Swamy \hyperlink{ref4}{[4, Theorem~1.2]} obtain the bound on DAGs without increasing cost when each demand may use up to two paths.
+
+Traub, Vargas Koch and Zenklusen prove the bound on planar DAGs \hyperlink{ref5}{[5, Theorem 1.7]}. A convex decomposition is known on series-parallel digraphs \hyperlink{ref6}{[6, Theorem 2]}. For $(1,1,r)$ the divisibility theorem \hyperlink{ref1}{[1, Theorem 4]} applies exactly when $1/r$ is an integer. Theorem 1 allows arbitrary DAGs and every real $r$ in $(0,1]$. Scaling gives error at most $L$ for demands $(L,L,b)$ with $0<b\le L$. Preserving cost can fail for every $1/2<r<1$ \hyperlink{ref7}{[7]}. Appendix B gives the calculation.
+
+\lead{Remark (sharpness).} Give $A$ exactly $m\ge2$ parallel edges from $s$ of load $1/m$ each and supply $B,Q$ directly. Every routing has maximum error $1-1/m$ on a used edge. This proves sharpness as a supremum for fixed $r$. For lower-side sharpness see \hyperlink{ref1}{[1, Fig.~3]}.
+
+{\small\color{slate}\textbf{Review status.} AI systems were used extensively to develop, write, illustrate and test the argument. The proposed proof awaits independent human review.\par}
+\newpage
+\hd{1.1}{Proof guide}
+
+Call the unit paths \textcolor{blu}{\textbf{blue}} and the path of weight $r$ \textcolor{rust}{\textbf{red}}. The first step rounds edge counts to floors or ceilings. Only one case can violate the error bound. Red travels alone where $1+r<x<2$. Take the last such edge $e=(u,v)$ along red.
+
+\lead{Move one blue start.} Section 2 cuts away $P$, the ancestors of $u$ together with $u$. Viewed from the remaining graph, the question is whether one of the two blues can start at $v$ instead of the new port vertex $p$. Section 3 tries this with a single exchange.
+
+\begin{panel}
+\begin{tikzpicture}[plot]
+\filldraw[region] (0,0) rectangle (3.5,2.64);
+\node[hint] at (.43,2.27) {$P$};
+\node[pt] (s) at (.72,1.28) {$s$};
+\node[pt] (u) at (2.94,2.08) {$u$};
+\node[dot] (i) at (2.94,1.23) {};
+\node[dot] (l) at (2.94,.43) {};
+\node[pt] (v) at (5.65,2.08) {$v$};
+\draw[ar,rust,line width=1.25pt] (u)--node[above,text=rust] {$e,\ a$}(v);
+\draw[run] (s)--(u);\draw[run] (s)--(l);\draw[run] (s)--(i);
+\draw[ar,blu] (i)--(5.65,1.23);\draw[ar,blu] (l)--(5.65,.43);
+\node[note] at (4.65,.84) {ports};
+\draw[rulecol] (6.5,0)--(6.5,2.64);
+\node[hint] at (8.3,2.35) {EXTERIOR START};
+\node[hint] at (11.05,2.35) {BEFORE};
+\node[hint] at (13.73,2.35) {AFTER};
+\draw[rulecol] (7,2.03)--(14.92,2.03);
+\node[pt] at (7.5,1.49) {$v$}; \node at (8.66,1.49) {$a$};
+\node[pt] at (7.5,.53) {$p$}; \node at (8.66,.53) {$\beta$};
+\node at (11.05,1.49) {\textcolor{rust}{$r$}};
+\node at (13.73,1.49) {\textcolor{rust}{$r$}\ $+$\ \textcolor{blu}{$1$}};
+\node at (11.05,.53) {\textcolor{blu}{$1+1$}};
+\node at (13.73,.53) {\textcolor{blu}{$1$}};
+\end{tikzpicture}
+\end{panel}
+\captionline{1}{The reference supplies $a=x(e)$ and $\beta=2+r-a$ stay fixed. The table changes the demands assigned to the two starts. Only the ports acquire new tails.}
+
+\lead{If the exchange fails.} A violating set $W$ determines a region $X$ outside it. This is the crucial distinction in Section 4. The set $W$ certifies failure, while $X$ has a single entrance $g$ of load $k$ and one large exit $j$ of load $R$. Let $Y$ be the rest of the exterior, including $W$. Section 5 rounds in $X$ and $Y$ separately and rejoins the paths as follows.
+
+\begin{panel}
+\begin{tikzpicture}[plot]
+\filldraw[region] (4.19,.9) rectangle (8.64,3.79);
+\node[hint] at (6.48,3.48) {$X$};
+\node[hint] at (1.52,3.48) {$Y$};
+\node[hint] at (12.47,3.48) {$Y$};
+\node[pt] (v) at (.45,1.66) {$v$};
+\node[pt] (w) at (2.42,1.66) {$w$};
+\node[pt] (z) at (4.85,1.66) {$z$};
+\node[pt] (p) at (4.85,2.99) {$p$};
+\node[pt] (t) at (7.89,2.34) {$t$};
+\node[pt] (H) at (10.9,2.34) {$H$};
+\draw[run] (v)--(w);
+\draw[ar,teal,line width=1.2pt] (w)--node[above] {$g$}node[below,note]{one}(z);
+\draw[run,blu] (p)--(t);\draw[run] (z)--(t);
+\draw[ar,teal,line width=1.2pt] (t)--node[above] {$j$}node[below,note]{two}(H);
+\draw[run,blu] (H)--(13,2.99) node[right,note,text=blu]{blue};
+\draw[run] (H)--(13,1.66) node[right,note]{second};
+\draw[run] (v) to[out=-76,in=180] (2.35,.28)--(13,.28)node[right,note]{third};
+\node[note] at (1.46,2.78) {$v,w\in W$};
+\end{tikzpicture}
+\end{panel}
+\captionline{2}{The join ($X$ shaded). Solid arrows are individual boundary edges. Dashed arrows are path segments and may overlap. The path from $p$ takes a blue terminal. Of the two paths from $v$, one crosses both boundaries and the other stays in $Y$. Either may be red. Unused exits are omitted.}
+
+\lead{Reattach the prefix.} Section 6 rebuilds $P$ with two paths through $e$. Any new defect is farther along in a fixed topological order. Appendix A traces a failed exchange at $r=5/8$.
+
+\lead{Flow convention.} Discard zero edges and distinguish parallel edges. Write $M=2+r$. Any nonnegative flow on a finite DAG decomposes into weighted supply-to-receipt paths. Add a supersource and supersink for the gross supplies and receipts and repeatedly subtract a supported path at its minimum load. Thus $x(i)\le M$. Coincident supplies and receipts allow empty paths. Integer counts decompose into unit paths by the same argument.
+
+\lead{Grid convention.} The three-computation bound needs the common grid on all loads. Rationality of $r$ alone gives no such hypothesis.
+\newpage
+\hd{2}{Counts and the last defective edge}
+
+\lead{Cut test (Hoffman).} For integer lower and upper bounds $0\le L_i\le U_i$ and integer balances $b$ summing to zero, a count flow with divergence $b$ exists precisely when every vertex set $W$ satisfies
+\[
+ \delta(W)=b(W)+L(\IN W)-U(\OUT W)\le0. \tag{1}
+\]
+Here divergence is outgoing minus incoming and set arguments denote sums. Subtract $L$ and use capacities $U-L$. Feed the positive entries of $b-\dv L$ from a supersource and drain the negative entries to a supersink. The capacity of the cut with original vertices $W$ on the source side is total positive balance minus $\delta(W)$. Integral max flow proves (1).
+
+For a comparison load $x$, let $S$ be the sum of $x-L$ on entering edges and $U-x$ on leaving edges. The exact identity is
+\[
+ \delta(W)= b(W)-\dv x(W)-S. \tag{2}
+\]
+With ordinary bounds $\lfloor x\rfloor,\lceil x\rceil$, each summand of $S$ is nonnegative. Since $\delta$ is integral, any upper bound strictly below one suffices.
+
+\lead{Lemma 1 (initial rounding).} The first rounding has only lone-red violations on $1+r<x<2$.\par\emph{Proof.} Request three starts at $s$ and one end at each sink. With $\chi_z=[z\in W]$, ordinary bounds give $\delta(W)\le(1-r)(\chi_s-\chi_Q)<1$. Decompose and label by destination. Counts zero and one require $x<1$ and $x<2$, respectively. Two users require $x>1$ and have combined weight $2$ or $1+r$, each within one of $x\le M$. Three require $x>2$ and are also safe. \unskip\nobreak\hfill$\square$
+
+\lead{Two demands.} For $(1,r)$ the same cut bound holds with two starts. No load exceeds $1+r$, so a lone red user is always safe. A double has weight $1+r$ on $x>1$. Thus one rounding suffices.
+
+Call an edge \emph{defective} if red uses it alone and $1+r<x<2$. Call a routing \emph{provisional} if every error above one is such a defect. We have a provisional routing. Subsequent steps use only this invariant.
+
+\lead{Example.} At $r=5/8$ an edge of load $14/8$ permits one or two users by ordinary rounding. A lone red user leaves an error of $9/8$. Adding one blue lowers the error to $1/8$. Appendix A shows why arranging this change can require a second cut.
+
+\lead{Split.} If there is a defect, take the last one $e=(u,v)$ on red. Write $a=x(e)$. Let $P$ consist of $u$ and its ancestors. No edge enters $P$. It contains $s$ and no terminal. Red leaves by $e$. All other exits are called ports. Each blue leaves by a port. The total reference load of all ports is
+\[
+ \beta=M-a,\qquad r<\beta<1. \tag{3}
+\]
+Remove $P$ and $e$, giving every port a common new tail $p$ with no incoming edges. This exterior has supplies $a$ at $v$ and $\beta$ at $p$, and the original receipts. The vertex $v$ cannot be a sink since it receives at least $a>1$, whereas a terminal has no outflow and receives at most one. Every exterior edge is already safe because all earlier defects lie in $P$.
+
+The old starts are $p,p,v$ for blue, blue, red. We seek starts $p,v,v$ in that order, with the two blue destinations interchangeable. Section 6 rebuilds the prefix. See Figure 1.
+
+\lead{Orders.} Use one fixed topological order of $G$ to measure progress. Each exterior can use its own topological order for the local exchange. Only comparisons inside one exterior use that local order.
+\newpage
+\hd{3}{An exchange with a deletion test}
+
+Fix a topological order of the exterior. With $n(i)$ the current number of paths using an edge, mark it if
+\[
+ x(i)>1\quad\text{and}\quad \big(n(i)=1\ \text{or}\ x(i)>1+r\big). \tag{4}
+\]
+\emph{Deleting any one user on an unmarked used edge is safe.} If $x\le1$, even zero users suffice for the lower bound. Otherwise at least two users were present and $x\le1+r$, so at least $r$ remains. A deletion cannot increase overload.
+
+Let $c_0$ be the first red vertex also on a blue path, or $Q$ in the absence of contact. Freeze all vertices on both blue paths and on the red suffix starting at $c_0$. Call the marked edges used on those three frozen segments \emph{protected}. If there is one, let $h$ have earliest tail among them. Allow contact at frozen vertices at or before that tail. If none exists allow all frozen vertices. Always exclude $Q$ in the no-contact case.
+
+\lead{Auxiliary graph.} Keep every exterior edge whose tail is unfrozen and set
+\[
+ L=[x>1],\qquad U=1+[x\ge r].
+\]
+Add an edge of bounds $0,1$ to a fresh sink $Z$ from each allowed vertex. Request two starts at $v$ and ends at $c_0,Z$. The old red prefix alone is feasible for one start at $v$ and end at $c_0$. Indeed, every retained real edge was unused or used only by this prefix, so $x\le1+r$ there and every edge with $x>1$ was used.
+
+If $c_0=v$, the prefix is empty. Every edge with tail earlier than $v$ carries at most $\beta<1$, since only the supply at $p$ can reach it. Hence $v$ is allowed. Use the empty path to $c_0$ and the arc $vZ$.
+
+\lead{Lemma 2 (exchange).} Feasibility gives a safe exterior with starts $p,v,v$.\par\emph{Proof.} Take paths to $c_0$ and $Z$, removing the last artificial edge to get an endpoint $c$ on the latter. The real paths meet frozen vertices only at their ends. There are two cases.
+
+\lead{If $c$ is blue,} attach its blue suffix there and the red suffix at $c_0$. This also covers $c=c_0$ and the no-contact convention $c_0=Q$.
+
+\lead{Otherwise,} $c$ lies strictly after an actual contact $c_0$ on red. Attach a blue suffix at $c_0$ and the red suffix at $c$. In each case keep the other blue path intact.
+
+\begin{panel}
+\begin{tikzpicture}[plot]
+\tikzset{del/.style={->,slate,densely dotted,line width=1.05pt},new/.style={run,teal,line width=.95pt}}
+\draw[rulecol] (7.4,0)--(7.4,2.25);
+\foreach \x in {0,7.94}{
+\begin{scope}[xshift=\x cm]
+\node[pt] (p) at (.43,1.94) {$p$};
+\node[pt] (v) at (.43,.36) {$v$};
+\node[pt,draw=blu] (A) at (6.46,1.94) {$A$};
+\node[pt,draw=rust] (Q) at (6.46,.36) {$Q$};
+\ifdim \x pt=0pt
+\node[pt] (c) at (2.41,1.94) {$c$};
+\node[pt] (o) at (4.5,1.94) {$c_0$};
+\draw[del] (p)--(c);
+\draw[ar,blu,thick] (c)--(o);\draw[ar,blu,thick] (o)--(A);
+\draw[ar,rust,thick] (o) to[out=-70,in=180] (Q);
+\draw[new] (v)--(c);\draw[new] (v) to[out=0,in=-120] (o);
+\else
+\node[pt] (o) at (2.53,1.94) {$c_0$};
+\node[pt] (c) at (4.46,.36) {$c$};
+\draw[del] (p)--(o);\draw[del] (o)--(c);
+\draw[ar,blu,thick] (o)--(A);
+\draw[ar,rust,thick] (c)--(Q);
+\draw[new] (v)--(o);\draw[new] (v)--(c);
+\fi
+\end{scope}}
+\end{tikzpicture}
+\end{panel}
+\captionline{3}{Two possible splices. Dashed approaches come from the count problem. Follow the solid suffixes to the sinks. Dotted pieces lose one user. On the right those pieces meet at $c_0$ and cannot share an edge. The left panel shows one possible order of contacts.}
+
+The real auxiliary edges after the exchange have zero, one or two users. The bounds ensure safety, since a double weighs $1+r$ on $x\ge r$. The frozen segments only lose users. In the second case the deleted blue prefix ends at $c_0$ and the deleted red segment starts there, so they share no edge by acyclicity. At most one user disappears per edge, with tail strictly before the cutoff if one exists. Thus (4) ensures safety. Empty segments are allowed. The prefix is rebuilt in Section 6. \unskip\nobreak\hfill$\square$
+\newpage
+\hd{4}{What failure forces}
+
+\lead{Lemma 3 (one entrance).} If the exchange fails, a region $X$ with one entrance satisfies (5). On a grid as in Theorem 1, failure requires $d\ge5$.
+
+\emph{Proof.} Suppose the auxiliary problem fails. For a violating set $W$ in (1), the deficit exceeds that for the old red prefix by $[v\in W]-[Z\in W]$. By integrality, $v\in W$, $Z\notin W$, and the old deficit is zero. Thus the old prefix attains the lower count on every entrance and the upper count on every exit. No allowed vertex is inside, since its unused edge to $Z$ would leave. Each real auxiliary exit is on the prefix with $x<r$. Each prefix entrance has $x>1$ and is marked since it has one user.
+
+\lead{A protected edge exists.} Otherwise the only possible frozen vertex inside $W$ is the sink $Q$ in the no-contact case. Since $Q$ has no outgoing edge, every exterior exit is counted. The vertices $p,A,B$ are outside, and $[c_0\in W]=[Q\in W]=\gamma$. If the prefix enters $m$ times, it exits $m+1-\gamma$ times. Consequently
+\[
+ a-r\gamma=\dv x(W)\le(m+1-\gamma)r-m\le(1-\gamma)r,
+\]
+contradicting $a>1+r$. Hence $h$ exists and its allowed tail is outside $W$.
+
+\lead{A region with one entrance.} Among all marked edges with tail outside $W$, choose $j=(t,H)$ with earliest tail, and put $R=x(j)>1$. In particular $t$ is no later than the tail of $h$. Call edges whose heads are at or before $t$ early. Every early exterior exit from $W$ has an unfrozen tail, since $Q$ has outdegree zero and every other frozen vertex that early is allowed. Thus every such exit is on the red prefix. No early prefix entrance exists, since it would be marked with tail earlier than $t$. Along the red prefix the early edges form an initial segment. Since $v\in W$, two early exits would require an intervening early prefix entrance.
+
+Let $X$ consist of the exterior vertices outside $W$ at or before $t$. Its entrances are exactly the early exits from $W$, by topological order (Figure 2). Edge $j$ leaves $X$, so
+\[
+ 1<R\le x(\OUT X)\le\beta[p\in X]+x(\IN X).
+\]
+As $\beta<1$, there must be one entrance $g=(w,z)$ with $k=x(g)<r$. This also forces $p\in X$. The total load of other exits plus receipts in $X$ is
+\[
+ \ell=\beta+k-R<k<r,\qquad R\le\beta+k<1+r . \tag{5}
+\]
+No terminal is in $X$, since even its smallest receipt would be $r$. Also $H$ is later than $w$ and cannot be a terminal since $R>1$.
+
+\lead{The short case.} An unused exterior edge has $x\le1$ by safety. Thus the marked edge $j$ is used, and $R<1+r$ in (5) forces $n(j)=1$ by (4). Both blues start in $X$ and red enters by $g$. All three must leave, and none can return since only red uses $g$. The other two paths use distinct exits, since each such exit has load at most $\ell<r$ and two users would weigh at least $1+r$. On a grid of mesh $1/D$, it follows that $\ell\ge2/D$. Hence
+\[
+ r=(1-\beta)+(r-k)+(R-1)+\ell\ \ge\ (1+1+1+2)/D .
+ \tag{6}
+\]
+Failure is impossible for $d\le4$. The rest of the proof uses no grid assumption. \unskip\nobreak\hfill$\square$
+\newpage
+\hd{5}{Round two induced subgraphs}
+
+\lead{Lemma 4 (two count flows).} The count requests below are feasible in both induced subgraphs.\par\emph{Proof.} Reserve $g$ for one path and $j$ for two. Leave all other exits of $X$ unused. Their total load $\ell$ is below one. Write $Y$ for the exterior vertices outside $X$. On the subgraphs induced by $X$ and $Y$, keep the original loads. The omitted exits give extra receipts of total $\ell$ at their tails in $X$ and extra supplies of total $\ell$ at their heads in $Y$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{cll}
+\toprule
+Region & Reference balances, before extras & Count paths requested\\
+\midrule
+$X$ & $\beta$ at $p$, $k$ at $z$ to $R$ at $t$ & $p,z$ to $t,t$\\
+$Y$ & $a$ at $v$, $R$ at $H$ to $k,1,1,r$ at $w,A,B,Q$ & $v,v,H,H$ to $w,A,B,Q$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Balances add algebraically at coincident vertices. For example $z=t$ or $v=w$ is allowed. The support in $Y$ already connects $v$ to $w$. In a decomposition using the gross reference supplies, $H$ is too late to supply $w$, and the extra sources together supply at most $\ell<k$. At least $k-\ell$ must come from $v$.
+
+\lead{Inside $X$.} For $U\subseteq X$ write $\chi_i=[i\in U]$ and let $e_X(U)$ count the extra receipt mass in $U$. Use ordinary bounds. Since $R<2$, $e_X(U)\le\ell$ and $S\ge0$, (2) gives
+\[
+ \begin{aligned}
+ \delta(U)&=(1-\beta)\chi_p+(1-k)\chi_z+(R-2)\chi_t+e_X(U)-S\\
+ &\le (1-\beta)+(1-k)+\ell=2-R<1 .
+ \end{aligned}
+\]
+
+\lead{Inside $Y$.} Use ordinary bounds, with one change. For every edge with head at or before $w$, raise its upper bound if needed to
+\[
+ \max\big\{\lceil x\rceil,\ 1+[x\ge r]\big\}. \tag{7}
+\]
+Only paths from $v$ can use these edges. For $U\subseteq Y$ let $e_Y(U)$ be its extra supply mass. In (2) this contributes $-e_Y(U)\le0$. Dropping this term gives
+\[
+ \delta(U)\le (2-a)\chi_v+(2-R)\chi_H-(1-k)\chi_w-(1-r)\chi_Q-S. \tag{8}
+\]
+Each start term alone is below one. With $v,H,w$ inside, the bound is at most $3-a-R+k<1$ because $a>1+r$, $R>1$ and $k<r$. A violation thus requires $v,H$ inside and $w$ outside.
+
+In that case $v\ne w$. Take an exit of $U$ on the supported $v$-to-$w$ path. Its tail is in $Y$ strictly before $t$, hence in $W$. It is unfrozen by the allowed-vertex rule. The old exterior was safe and this edge was unused or used only by red, so $x\le1+r$. Its head is at or before $w$. If $x<r$ its exit slack is $1-x>1-r$. Otherwise (7) gives slack at least $2-x\ge1-r$. Either pays for $2-a<1-r$, leaving $\delta(U)\le2-R<1$. This proves feasibility. \unskip\nobreak\hfill$\square$
+
+\begin{panel}
+\renewcommand\arraystretch{1.17}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\minihead{Load on the chosen exit} & \minihead{Ordinary ceiling} & \minihead{Ceiling in (7)} & \minihead{Exit slack}\\
+\midrule
+$0<x<r$ & $1$ & $1$ & $1-x>1-r$\\
+$r\le x\le 1$ & $1$ & $\mathbf{2}$ & $2-x\ge 1$\\
+$1<x\le 1+r$ & $2$ & $2$ & $2-x\ge 1-r$\\
+\bottomrule
+\end{tabular}
+\end{panel}
+\newpage
+\hd{5.1}{Join the paths}
+
+\lead{Lemma 5 (joining).} The two flows yield a provisional exterior with starts $p,v,v$.\par\emph{Proof.} In $X$ take the paths $p$ to $t$ and $z$ to $t$. In $Y$ a unit path from $v$ to $w$ exists by decomposition, since $H$ is too late to supply $w$. Subtract any such path (empty if $v=w$). Decomposition again gives a path from $v$ to a terminal. Subtract any such path in the remaining counts. This leaves a nonnegative flow with two starts at $H$ and one end at each remaining terminal. At least one is blue. Give its continuation to the path from $p$. Either blue works since their demands agree. The paths from $v$ then weigh $1$ and $r$. Figure 2 traces all four $Y$ pieces. Two of them, from $v$ to $w$ and from $H$ to a terminal, belong to the same completed path. Its middle section is $w\xrightarrow{g}z\leadsto t\xrightarrow{j}H$.
+The terminal fixes the label. Two users on $j$ and one on $g$ are safe by (5). Unused exits have load below one. Any double enabled by (7) weighs $1+r$ on $x\ge r$. The four $Y$ segments belong to three simple paths. In particular the first and last segments of the path through $g$ cannot share an edge by acyclicity. Thus all counts in $X,Y$ are preserved and at most three. The other counts obey ordinary bounds. By Lemma 1 only lone-red defects can remain. \unskip\nobreak\hfill$\square$
+
+\hd{6}{Rebuild the prefix}
+
+\lead{Lemma 6 (prefix).} Either exterior can be connected to $s$ without creating a new violation in the prefix.\par\emph{Proof.} Let $f$ be the first port used by the new path from $p$, of load $\rho\in(0,\beta]$. Take the subgraph on $P$ with $e,f$ redirected to private leaves $F,J$, respectively. Omit all other ports. Request three paths from $s$, two to $F$ and one to $J$, with bounds
+\[
+ L=[x>1]+[x>1+r],\qquad
+ U=1+[x\ge r]+[x\ge1+r]+[x=M].
+ \tag{9}
+\]
+Only three units can use an edge. The last term can therefore be added freely to keep the slack estimate uniform even at $x=M$. Every exit slack $U-x$ is at least $1-r$. Negative entrance slacks occur only for $1+r<x<2$ and cost less than $1-r$ each.
+
+\lead{A common path for the negative edges.} The redirected edge $e$ itself is in this range because $1+r<a<2$. Every internal edge in this range can reach $e$, since it carries more than the ports together ($\beta<1$). Thus $e$ is last in the list ordered by tail. Any two loads in the list sum to more than $M$, so some path in a weighted decomposition of the original flow traverses both. Join consecutive edges along such shared paths, starting with a supported prefix from $s$ to the first edge. No edge returns to $P$, so the connections stay inside $P$ until we take the redirected $e$ to $F$. This gives a single supported path containing the entire list.
+
+For a set $U_0$ write $\sigma=[s\in U_0]$ and $\nu=[F\in U_0]$. If there are $m$ negative entrances, the number $m_{+}$ of exits on the path is at least $m+\sigma-\nu$. Hence $S\ge(1-r)(m_{+}-m)\ge(1-r)(\sigma-\nu)$. When $m=0,\sigma=0,\nu=1$, even $S\ge0$ suffices.
+
+
+\begin{panel}
+\begin{tikzpicture}[plot]
+\foreach \x/\pair/\idx in {0.2/{1,2}/1,5.3/{2,3}/2,10.4/{1,3}/3}{
+\begin{scope}[xshift=\x cm]
+\node[dot] (a) at (.65,.62) {};
+\node[dot] (b) at (3.12,.62) {};
+\draw[ar,rust,line width=1.45pt] (a)--node[above] {$D_{\idx}$}node[below,note]{paths $\pair$}(b);
+\end{scope}}
+\draw[run,rust] (-.37,.62)--(.68,.62);
+\draw[run,rust] (3.48,.62)--node[above,note]{via 2}(5.78,.62);
+\draw[run,rust] (8.58,.62)--node[above,note]{via 3}(10.88,.62);
+\draw[run,rust] (13.68,.62)--(14.67,.62)node[right,text=rust]{$F$};
+\end{tikzpicture}
+\end{panel}
+\captionline{4}{Selecting the red path. Three count-two edges $D_i$ need not all lie on one of the original count paths. They can be joined in order by following path 2 and then path 3. At least one user of the last edge goes to $F$.}
+\newpage
+\hd{6.1}{Finish the prefix and prove progress}
+
+Write $q(U_0)$ for the total load of omitted ports with tails in $U_0$. Omitting them decreases the reference divergence in $U_0$ by $q(U_0)$. The term therefore occurs with a plus sign in (2). We have $0\le q(U_0)\le M-a-\rho$, so
+\[
+\begin{aligned}
+ \delta(U_0)
+   &=(1-r)\sigma+(a-2)\nu+(\rho-1)[J\in U_0]+q(U_0)-S\\
+   &\le(a-1-r)\nu+(\rho-1)[J\in U_0]+q(U_0)\\
+   &\le(a-1-r)\nu+M-a-\rho\le1-\rho<1 .
+\end{aligned}
+\]
+Here $\rho\le\beta<1$ makes the $J$ term nonpositive, and $a>1+r$ makes the coefficient of $\nu$ positive. Any $\rho>0$ suffices.
+
+\lead{Labelling the prefix.} Decompose the counts into three unit paths. Call a count-two edge with $x<1$ a light double. A red path can be chosen to $F$ through all light doubles. As in Figure 4, every two of them share a path in the decomposition, because two subsets of size two among three paths intersect. Sort them by tail and splice consecutive ones on a shared path. Begin with a selected prefix to the first and continue from the last to $F$, since only one path ends at $J$. If there are none, choose any selected path to $F$. All splices respect the counts, since a directed walk in a DAG cannot repeat a vertex. Subtracting this path leaves a nonnegative integral flow with one end each at $F,J$. Its two paths are blue.
+
+By (9), a light double carries $1+r$ on $x\ge r$. Other doubles have $x\ge1$. A zero count implies $x\le1$, a single count $x\le1+r$, and a triple $x\ge1+r$. Thus the entire prefix is safe. Restore $e$ for red and one blue, joining their continuations at $v$. Restore $f$ for the other blue and use this port only once. The unused ports have $x\le\beta<1$. No path returns to $P$. \unskip\nobreak\hfill$\square$
+
+\lead{Proof of Theorem 1 and computation bound.} A successful exchange finishes. Otherwise the new routing is provisional, and every defect lies on the red continuation from $v$. Each such tail is strictly later than $u$ in a fixed topological order of the original graph. Each repair therefore uses a distinct defect tail. The three sinks have no outgoing edges, so there are at most $\min(N,|V|-3)$ repairs. After the initial rounding, each repair uses one exchange test, at most two induced subgraph computations and one prefix computation. When $d\le4$, (6) rules out exchange failure at the first repair. This proves the theorem. \unskip\nobreak\hfill$\square$
+
+\pdfbookmark[1]{References}{refs}
+\lead{References}\par\vspace{-4pt}
+{\footnotesize\raggedright
+\begin{list}{}{\setlength{\labelwidth}{15pt}\setlength{\labelsep}{5pt}\setlength{\leftmargin}{20pt}\setlength{\parsep}{0pt}\setlength{\itemsep}{2.5pt}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}
+\item[\hypertarget{ref1}{[1]}] S. Morell and M. Skutella. \emph{Single source unsplittable flows with arc-wise lower and upper bounds}. Mathematical Programming 192 (2022), 477--496. \href{https://doi.org/10.1007/s10107-021-01704-4}{doi:10.1007/s10107-021-01704-4}.
+\item[\hypertarget{ref2}{[2]}] S. Liu and V. Reis. \emph{Weighted Chairman Assignment and Flow-Time Scheduling}. ITCS 2026, Article 98. \href{https://doi.org/10.4230/LIPIcs.ITCS.2026.98}{doi:10.4230/LIPIcs.ITCS.2026.98}.
+\item[\hypertarget{ref3}{[3]}] K. B\'erczi, S. Liu, V. Reis and J. Tarnawski. \emph{Weighted Equitability and Matroid-Constrained Discrepancy}. Preprint (2026). \href{https://arxiv.org/abs/2608.13983v1}{arXiv:2608.13983v1}.
+\item[\hypertarget{ref4}{[4]}] N. Kumar and C. Swamy. \emph{Single-Source Minimum-Cost Unsplittable Flow in General Directed Graphs}. Preprint (2026). \href{https://arxiv.org/abs/2612.31717v1}{arXiv:2612.31717v1}.
+\item[\hypertarget{ref5}{[5]}] V. Traub, L. Vargas Koch and R. Zenklusen. \emph{Single-source unsplittable flows in planar and bounded-genus graphs}. Mathematical Programming (2026). \href{https://doi.org/10.1007/s10107-026-02365-x}{doi:10.1007/s10107-026-02365-x}.
+\item[\hypertarget{ref6}{[6]}] M. Majthoub Almoghrabi, M. Skutella and P. Warode. \emph{Integer and unsplittable multiflows in series-parallel digraphs}. Mathematical Programming (2026). \href{https://doi.org/10.1007/s10107-026-02392-8}{doi:10.1007/s10107-026-02392-8}.
+\item[\hypertarget{ref7}{[7]}] J. Ge, N. Xie, L. Li and J. Li. \emph{Goemans's Unsplittable-Flow Conjecture: The Anatomy of AI-Assisted Counterexample Discovery}. Preprint (2026). \href{https://arxiv.org/abs/2611.23244}{arXiv:2611.23244}.
+\item[\hypertarget{ref8}{[8]}] A. Freitas Ramos, D. Barros Hulak and R. J. Guerra Barretto de Queiroz. \href{https://isa-afp.org/entries/Dinitz_Garg_Goemans_Counterexample.html}{\emph{A Formal Counterexample to the Cost-Preserving Single-Source Unsplittable Flow Conjecture}}. Archive of Formal Proofs (2026).
+\end{list}}
+
+\newpage
+\hd{A}{Where the shortcut ends}
+
+\lead{A sharp example for this exchange.} Fix any $0<r<1$. Choose $\epsilon>0$ with $4\epsilon<r$ and $r+3\epsilon\le1$. The following graph has two branches from $s$ that meet at $z$. Figure 5 labels each edge by its reference load.
+
+\begin{panel}
+\begin{tikzpicture}[x=1.11cm,y=.96cm,>=Stealth, every node/.style={font=\small},
+  vert/.style={circle,draw=teal!80!black,fill=mist,minimum size=6mm,inner sep=0pt},
+  edge/.style={->,line width=.7pt,ink}, lab/.style={font=\small,fill=white,inner sep=1.3pt}]
+\node[vert] (s) at (0,0.2) {$s$};
+\node[vert] (v) at (5.05,4.35) {$v$};
+\node[vert] (w) at (5.05,2.72) {$w$};
+\node[vert] (m) at (8.75,4.35) {$m$};
+\node[vert] (q) at (8.15,2.72) {$q$};
+\node[vert] (z) at (5.05,1.04) {$z$};
+\node[vert] (h) at (12.25,0.2) {$H$};
+\node[vert] (a) at (12.25,3.60) {$A$};
+\node[vert] (b) at (5.05,-.86) {$B$};
+\node[vert] (Q) at (10.1,1.66) {$Q$};
+\draw[edge,rust,thick] (s)--node[lab,above,sloped] {$1+r+\epsilon$}(v);
+\draw[edge] (s)--node[lab,below,sloped] {$1-2\epsilon$}(z);
+\draw[edge] (s)--node[lab,below,sloped] {$\epsilon$}(b);
+\draw[edge] (v)--node[lab,right,xshift=1pt] {$r+3\epsilon$}(w);
+\draw[edge] (v)--node[lab,above] {$1-2\epsilon$}(m);
+\draw[edge] (m)--node[lab,above,sloped] {$1-2\epsilon$}(a);
+\draw[edge] (w)--node[lab,right,xshift=1pt] {$r-\epsilon$}(z);
+\draw[edge] (w)--node[lab,above] {$4\epsilon$}(q);
+\draw[edge] (q)--node[lab,above,sloped] {$4\epsilon$}(Q);
+\draw[edge,teal,thick] (z)--node[lab,below,sloped] {$1+\epsilon$}(h);
+\draw[edge] (z)--node[lab,above,sloped] {$r-4\epsilon$}(Q);
+\draw[edge] (h)--node[lab,below,sloped] {$1-\epsilon$}(b);
+\draw[edge] (h)--node[lab,right] {$2\epsilon$}(a);
+\end{tikzpicture}
+\end{panel}
+\captionline{5}{A failed exchange. At $(r,\epsilon)=(5/8,1/8)$ the five terms $1-\beta,\ r-k,\ R-1,\ x(pB),\ x(zQ)$ are each $1/8$. Here $t=z$ and the path from $z$ to $t$ in Figure 2 is empty.}
+
+
+The balances give receipts $1,1,r$. Take paths $szHA$, $sB$ and $svwzQ$. They satisfy the initial count bounds. The sole defect is $sv$ with error $1+\epsilon$. In the exterior $p$ replaces $s$, first contact is $z$, and $zH$ is singly used and protected. The allowed frozen vertices are $p,z$ since $H,A,B,Q$ all follow $z$. The set
+\[
+ W=\{v,w,m,q,A,Q\}
+\]
+has no allowed vertex. Its only auxiliary exit is $wz$ with capacity one, and no lower count enters. Its two starts and zero ends give deficit one. Here $X=\{p,z\}$, $g=wz$, $j=zH$, and $\ell=r-3\epsilon$ comes from $pB$ and $zQ$.
+
+\lead{Why (7) matters.} In the second induced graph the set $\{v,m,A,H,B\}$ has net count supply two, no entering edge and only one exit $vw$ with $x=r+3\epsilon\le1$. Ordinary rounding permits just one user. Raising the upper count on this edge to two suffices. Route $v$ to $w$ and to $Q$ via $w,q$, and $H$ to $A,B$. The final paths $szHA$, $svwzHB$, $svwqQ$ have maximum error $1-\epsilon$.
+
+\begin{panel}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+\minihead{Edge} & \minihead{Reference} & \minihead{Before} & \minihead{After} & \minihead{Role at $(r,\epsilon)=(5/8,1/8)$}\\
+\midrule
+$sv$ & $14/8$ & $5/8$ & $13/8$ & Red gains a blue companion\\
+$vw$ & $8/8$ & $5/8$ & $13/8$ & Bound (7) permits two users\\
+$wz$ & $4/8$ & $5/8$ & $8/8$ & One path enters $X$\\
+$zH$ & $9/8$ & $8/8$ & $16/8$ & Both blues use $j$\\
+\bottomrule
+\end{tabular}
+\end{panel}
+
+\lead{The boundary.} With $r=5/8$ and $\epsilon=1/8$, all loads are on the eighth grid and (6) is tight. Thus $d=5$ already allows a failed exchange from a legal first rounding. For every smaller positive $r$ the parameter constraints still admit some $\epsilon$. This shows why a small ratio alone cannot replace the grid hypothesis. It is a limitation of this exchange on the specified start. Other initial paths may already solve the instance.
+\newpage
+\setlength{\parskip}{4pt}\hd{B}{Why cost preservation can fail}
+For per-unit costs $c_i\ge0$ write $c(x)=\sum_i c_ix(i)$. Call a routing $\omega$ admissible if its absolute error on every edge is at most the largest demand.
+
+\lead{Rybin's example.} Each sink in Figure 6 has just two paths. Only the last edge of each paid path has positive cost. Both routes to $B$ use $su$. The table gives the fractional split \hyperlink{ref7}{[7, Section 2.2.2]}.
+
+
+
+\begin{panel}
+\begin{tikzpicture}[plot]
+\foreach \l/\x in {s/0,u/4,v/8,w/12} \node[pt] (\l) at (\x,0) {$\l$};
+\foreach \l/\x in {A/6,Q/10} \node[pt] (\l) at (\x,1.26) {$\l$};
+
+\node[pt] (B) at (14,-.82) {$B$};
+\draw[ar] (s)--node[below] {$24$}(u);
+\draw[ar] (u)--node[below] {$14$}(v);
+\draw[ar] (v)--node[below] {$9$}(w);
+\draw[ar] (v)--(A);\draw[ar] (w)--(Q);\draw[ar] (w)--(B);
+\draw[ar,rust,dashed] (s) to[out=32,in=180] node[pos=.57,below=1.5pt,lab,text=rust] {$sA$} (A);
+\draw[ar,rust,dashed] (s) to[out=54,in=135,looseness=.62] node[pos=.55,above=1.5pt,lab,text=rust] {$sQ$} (Q);
+\draw[ar,rust,dashed] (u) to[out=-42,in=198,looseness=.52] node[pos=.54,below=1.5pt,lab,text=rust] {$uB$} (B);
+\end{tikzpicture}
+\end{panel}
+\captionline{6}{Only $sA$, $sQ$ and $uB$ (dashed) carry a cost. Numbers on $su$, $uv$ and $vw$ give reference loads.}
+
+\begin{panel}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Sink & Demand & Paid path & Free path & Unit cost & Paid flow & Free flow\\
+\midrule
+$A$ & $15$ & $sA$ & $suvA$ & $2$ & $10$ & $5$\\
+$Q$ & $10$ & $sQ$ & $suvwQ$ & $3$ & $6$ & $4$\\
+$B$ & $15$ & $suB$ & $suvwB$ & $2$ & $10$ & $5$\\
+\bottomrule
+\end{tabular}
+\end{panel}
+
+The fractional cost is $58$. If $A$ and $Q$ both take free paths, the load on $su$ is $15+10+15=40$. Free pairs $AB$ and $QB$ force loads of at least $30$ on $uv$ and $25$ on $vw$, respectively. Each excess is at least $16$. An upper error bound of $15$ thus forces at least two paid paths at $30$ each \hyperlink{ref8}{[8]}. Paying for $A,B$ and sending $Q$ free costs $60$ and gives maximum absolute error $6$. The two-sided optimum is therefore $60$.
+
+\lead{The interval $1/2<r<1$.} The following calculation specializes Ge et al. \hyperlink{ref7}{[7, Theorem 4.3 and (32)--(33)]} to equal outer demands. On the same graph set the demands at $A,Q,B$ to $1,r,1$ and the unit costs on $sA,sQ,uB$ to $1,1/r,1$. Define
+\[
+ \Phi=4-2r-1/r=1+(2r-1)(1-r)/r>1,\qquad 1/\Phi<\eta<1.
+\]
+Send amounts $a=\eta(1-r),\, b=\eta(2r-1),\, a$ on the free paths to $A,Q,B$, respectively. Put each remainder on its paid path. All six amounts are positive. The reference cost is
+\[
+ c(x)=3-2a-b/r=3-\eta\Phi<2 .
+\]
+The reference loads on $su,uv,vw$ are $1+\eta r,\eta,\eta r$. Taking the free pairs in the order above gives excesses at least $1+r(1-\eta),\,2-\eta,\,1+r(1-\eta)$, all strictly above one. Thus every admissible routing costs at least two. Paying for $A,B$ and taking the free path to $Q$ attains two. Its loads on the three internal edges are $1+r,r,r$, and the terminal edges automatically have error at most one.
+
+In particular, $x$ cannot be a convex combination of admissible unsplittable loads, since averaging their costs would give $c(x)\ge 2$.
+
+\lead{Scope.} Both examples admit a supported routing within the two-sided error bound of Theorem 1, scaled by the largest demand. Only the additional requirement $c(\omega)\le c(x)$ fails.
+
+\end{document}

@@ -1,0 +1,11 @@
+Rybin. Reference cost 58. Upper-bound and two-sided minimum costs both 60.
+A, B, Q routes followed by cost, maximum excess and maximum absolute error
+sA suB sQ 90 5 14
+sA suB suvwQ 60 6 6
+sA suvwB sQ 60 10 10
+sA suvwB suvwQ 30 16 16
+suvA suB sQ 60 10 10
+suvA suB suvwQ 30 16 16
+suvA suvwB sQ 30 16 16
+suvA suvwB suvwQ 0 26 26
+Ge et al., equal outer demands. Ratios 404 references 1212 triples scored 9696
