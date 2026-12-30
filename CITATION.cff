@@ -4,7 +4,7 @@ title: "Two-sided single-source routing: a three-sink theorem and a seven-sink c
 authors:
   - family-names: Mish
     given-names: Charles
-version: "2026-12-29"
+version: "2026-12-30"
 repository-code: "https://github.com/CharlesMish/three-path-rounding"
 preferred-citation:
   type: unpublished
@@ -14,5 +14,5 @@ preferred-citation:
       given-names: Charles
   year: 2026
   month: 12
-  notes: "Working paper, 29 December 2026. Draft for independent review."
+  notes: "Working paper, 30 December 2026. Draft for independent review."
   url: "https://github.com/CharlesMish/three-path-rounding/blob/main/notes/Two-Sided-Routing-Draft.pdf"

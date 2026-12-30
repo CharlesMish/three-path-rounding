@@ -31,10 +31,10 @@ a three-sink theorem and a seven-sink counterexample\par}
 \medskip
 {\large Charles Mish\par}
 \smallskip
-Draft, 29 December 2026\renewcommand{\thefootnote}{\fnsymbol{footnote}}\footnote{I used AI extensively to develop, check and write this note. No independent expert has verified it yet.}
+Draft, 30 December 2026\renewcommand{\thefootnote}{\fnsymbol{footnote}}\footnote{I used AI extensively to develop, check and write this note. No independent human expert has verified it yet.}
 \end{center}
 \begin{abstract}
-A flow from one source on an acyclic network is to be replaced by one path per sink, so that the load on every arc changes by at most the largest demand in either direction. Morell and Skutella conjectured that this is always possible. We prove the bound for demands $1,1,r$ with $0<r\le1$, and deduce it for any three demands. We give a seven-sink network with largest demand $296$ and minimum error $297$. Both results have proofs by hand.
+A flow from one source on an acyclic network is to be replaced by one path per sink, so that the load on every arc changes by at most the largest demand in either direction. Morell and Skutella conjectured that this is always possible. An earlier manuscript~\cite{DT} shows that four is the smallest number of sinks for which the bound can fail. We give a different proof of the bound for demands $1,1,r$ with $0<r\le1$, and deduce it for any three demands. Our seven-sink network has $83$ vertices, $117$ arcs, largest demand $296$ and minimum error $297$. Both results have proofs by hand.
 \end{abstract}
 \section{The problem and the two results}
 Let $G$ be a finite directed acyclic graph with source $s$ and distinct sinks $T_1,\ldots,T_k$ other than $s$. Parallel arcs are allowed. Each sink has no outgoing arcs. A nonnegative flow $x$ delivers $d_i>0$ to $T_i$ and conserves flow at every other vertex except $s$. A \emph{routing} chooses one path $P_i$ from $s$ to each $T_i$ in the positive support of $x$. Its load and error are
@@ -44,7 +44,7 @@ Let $G$ be a finite directed acyclic graph with source $s$ and distinct sinks $T
 \]
 We impose no cost constraint. For terminals that coincide or have outgoing arcs, append a private arc of load $d_i$ from each terminal to a fresh sink. Extending or trimming each path preserves the error, since every new arc carries its demand exactly. This also covers a terminal at $s$ by allowing an empty path.
 
-Morell and Skutella~\cite[Conjecture~1]{MS} proposed the bound $\operatorname{err}(y)\le\Dmax:=\max_i d_i$. This holds for divisibility chains~\cite{MS} and planar acyclic graphs~\cite{TVZ}. B\'erczi, Liu, Reis and Tarnawski~\cite[Theorem~17]{BLRT} give counterexamples with $4h+1$ sinks for $h\ge4$, starting at $17$. At $h=4$ they force error at least $33$ with $\Dmax=32$. Our example uses fewer sinks and gives a smaller relative violation. For $k$ sinks, Garg, Liu, Ravi, Reis and Singh~\cite{GLRRS} prove an upper bound of $O((\log\log k)^{7/2})\Dmax$. Whether a universal constant factor suffices remains open.
+Morell and Skutella~\cite[Conjecture~1]{MS} proposed the bound $\operatorname{err}(y)\le\Dmax:=\max_i d_i$. This holds for divisibility chains~\cite{MS} and planar acyclic graphs~\cite{TVZ}. B\'erczi, Liu, Reis and Tarnawski~\cite[Theorem~17]{BLRT} give counterexamples with $4h+1$ sinks for $h\ge4$, starting at $17$. At $h=4$ they force error at least $33$ with $\Dmax=32$. For $k$ sinks, Garg, Liu, Ravi, Reis and Singh~\cite{GLRRS} prove an upper bound of $O((\log\log k)^{7/2})\Dmax$. Whether a universal constant factor suffices remains open.
 
 \begin{theorem}\label{three}
 For three sinks $A,B,Q$ with demands $1,1,r$, where $0<r\le1$, some routing has error at most $1$.
@@ -55,7 +55,7 @@ For any three positive demands, some routing has error at most $\Dmax$.
 \begin{theorem}\label{seven}
 There is an acyclic network with integer loads and seven sinks of demands $296$ (three times), $252$, $231$ and $199$ (twice) on which the minimum error is $297$.
 \end{theorem}
-\noindent Thus the smallest possible number of sinks in a counterexample satisfies $\boldsymbol{4\le k_{\min}\le7}$. The corollary covers fewer than three sinks by adding private arcs from $s$ to new sinks of demand $\Dmax$ and then dropping those paths.
+\noindent After the 29 December draft, I learned of the earlier manuscript~\cite{DT}. Its Theorems~1.2 and~1.3 give a three-sink proof by path exchanges and a four-sink example with demands $346,346,269,335$ and minimum error $347$. Thus $k_{\min}=4$. The corollary above covers one or two sinks by adding private arcs from $s$ to new sinks of demand $\Dmax$ and then dropping those paths.
 
 Sections~\ref{tools}--\ref{prefix} prove Theorem~\ref{three} and its corollary. Sections~\ref{block} and~\ref{hand} prove Theorem~\ref{seven} and may be read on their own.
 
@@ -477,7 +477,7 @@ $199$ & $s\to u_4$ & $K_4\ g_4\ F_4\ b_4\ M_4$\\
 
 \begingroup
 \small
-\begin{thebibliography}{4}
+\begin{thebibliography}{5}
 \raggedright
 \setlength{\itemsep}{1pt}
 \bibitem{BLRT} K.~B\'erczi, S.~Liu, V.~Reis and J.~Tarnawski.
@@ -494,6 +494,8 @@ Mathematical Programming \textbf{192} (2022), 477--496.
 \emph{Single-Source Unsplittable Flows in Planar Graphs}.
 Proc.\ 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA), 639--668.
 \href{https://doi.org/10.1137/1.9781611977912.24}{doi:10.1137/1.9781611977912.24}.
+\bibitem{DT} \href{https://github.com/vxnuaj/math-conjectures/blob/7c961277dd6c6fece2fe29448f8118c742622868/MorellSkutella/destination-threshold.pdf}{\emph{The exact destination threshold for two-sided single-source unsplittable flow rounding}}.
+Revision~3, 16 December 2026. \href{https://github.com/vxnuaj/math-conjectures/tree/7c961277dd6c6fece2fe29448f8118c742622868/MorellSkutella}{Manuscript and Lean proofs hosted by \texttt{vxnuaj} on GitHub}.
 \end{thebibliography}
 \endgroup
 \end{document}
