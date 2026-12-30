@@ -1,0 +1,499 @@
+% Self-contained source. Compile twice with pdfLaTeX (TeX Live).
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[margin=1in,top=.91in,bottom=.95in,footskip=.44in]{geometry}
+\usepackage{booktabs,enumitem,caption,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Two-sided single-source routing: a three-sink theorem and a seven-sink counterexample},pdfauthor={Charles Mish}}
+\captionsetup{font=small,labelfont=bf,skip=6pt,hypcap=false}
+\setlist{leftmargin=1.75em,itemsep=2pt,topsep=4pt,parsep=0pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem*{corollary}{Corollary}
+\newcommand{\inset}{\operatorname{in}}
+\newcommand{\outset}{\operatorname{out}}
+\newcommand{\dv}{\operatorname{div}}
+\newcommand{\step}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\partproof}[1]{\par\smallskip\noindent\emph{#1.}\enspace}
+\newcommand{\Dmax}{D_{\max}}
+\setlength{\parindent}{1.45em}
+\raggedbottom
+\begin{document}
+\setlength{\abovedisplayskip}{7pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\begin{center}
+{\LARGE Two-sided single-source routing:\\[3pt]
+a three-sink theorem and a seven-sink counterexample\par}
+\medskip
+{\large Charles Mish\par}
+\smallskip
+Draft, 29 December 2026\renewcommand{\thefootnote}{\fnsymbol{footnote}}\footnote{I used AI extensively to develop, check and write this note. No independent expert has verified it yet.}
+\end{center}
+\begin{abstract}
+A flow from one source on an acyclic network is to be replaced by one path per sink, so that the load on every arc changes by at most the largest demand in either direction. Morell and Skutella conjectured that this is always possible. We prove the bound for demands $1,1,r$ with $0<r\le1$, and deduce it for any three demands. We give a seven-sink network with largest demand $296$ and minimum error $297$. Both results have proofs by hand.
+\end{abstract}
+\section{The problem and the two results}
+Let $G$ be a finite directed acyclic graph with source $s$ and distinct sinks $T_1,\ldots,T_k$ other than $s$. Parallel arcs are allowed. Each sink has no outgoing arcs. A nonnegative flow $x$ delivers $d_i>0$ to $T_i$ and conserves flow at every other vertex except $s$. A \emph{routing} chooses one path $P_i$ from $s$ to each $T_i$ in the positive support of $x$. Its load and error are
+\[
+ y(e)=\sum_{i:\,e\in P_i}d_i,\qquad
+ \operatorname{err}(y)=\max_e|y(e)-x(e)|.
+\]
+We impose no cost constraint. For terminals that coincide or have outgoing arcs, append a private arc of load $d_i$ from each terminal to a fresh sink. Extending or trimming each path preserves the error, since every new arc carries its demand exactly. This also covers a terminal at $s$ by allowing an empty path.
+
+Morell and Skutella~\cite[Conjecture~1]{MS} proposed the bound $\operatorname{err}(y)\le\Dmax:=\max_i d_i$. This holds for divisibility chains~\cite{MS} and planar acyclic graphs~\cite{TVZ}. B\'erczi, Liu, Reis and Tarnawski~\cite[Theorem~17]{BLRT} give counterexamples with $4h+1$ sinks for $h\ge4$, starting at $17$. At $h=4$ they force error at least $33$ with $\Dmax=32$. Our example uses fewer sinks and gives a smaller relative violation. For $k$ sinks, Garg, Liu, Ravi, Reis and Singh~\cite{GLRRS} prove an upper bound of $O((\log\log k)^{7/2})\Dmax$. Whether a universal constant factor suffices remains open.
+
+\begin{theorem}\label{three}
+For three sinks $A,B,Q$ with demands $1,1,r$, where $0<r\le1$, some routing has error at most $1$.
+\end{theorem}
+\begin{corollary}
+For any three positive demands, some routing has error at most $\Dmax$.
+\end{corollary}
+\begin{theorem}\label{seven}
+There is an acyclic network with integer loads and seven sinks of demands $296$ (three times), $252$, $231$ and $199$ (twice) on which the minimum error is $297$.
+\end{theorem}
+\noindent Thus the smallest possible number of sinks in a counterexample satisfies $\boldsymbol{4\le k_{\min}\le7}$. The corollary covers fewer than three sinks by adding private arcs from $s$ to new sinks of demand $\Dmax$ and then dropping those paths.
+
+Sections~\ref{tools}--\ref{prefix} prove Theorem~\ref{three} and its corollary. Sections~\ref{block} and~\ref{hand} prove Theorem~\ref{seven} and may be read on their own.
+
+\newpage
+\section{Three sinks: tools}\label{tools}
+Delete arcs with $x=0$. Call the paths to $A$ and $B$ blue and the path to $Q$ red. A blue path weighs $1$ and the red path weighs $r$. Every arc load is at most the total supply $2+r$. We write $[\,\cdot\,]$ for $1$ if a statement holds and $0$ otherwise.
+
+\step{Which users are safe}
+An arc is \emph{safe} if its error is at most $1$. Since $0<x\le2+r$, the following conditions are exact.
+\begin{center}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Users & none & one blue & red alone & blue and red & two blue & all three\\
+\midrule
+Safe exactly when & $x\le1$ & $x\le2$ & $x\le1+r$ & $x\ge r$ & $x\ge1$ & $x\ge1+r$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\step{Decomposition}
+A nonnegative flow on an acyclic graph decomposes into weighted paths from its supplies to its receipts. An integral flow decomposes into unit paths. We allow empty paths where a supply and a receipt share a vertex.
+
+\step{A path observation}
+Given positively weighted paths from $s$, select a nonempty set of arcs each used by more than half the total path weight. The union of the paths contains a path from $s$ through all selected arcs. Indeed, any two selected arcs share a user, so have distinct tails and occur in topological order. Follow a user from $s$ through the first arc. Between consecutive arcs, follow a common user from the head of the earlier arc through the later one. Stop after the last arc. Acyclicity makes this a path, even if the common user changes at every step.
+
+\step{Cut test}
+Let $L\le U$ be nonnegative integer bounds on the arcs, and let $b$ be integers on the vertices with sum zero. By Hoffman's circulation theorem and integrality, a flow of integer counts $f$ with $L\le f\le U$ and outflow minus inflow equal to $b$ exists if and only if
+\begin{equation}\label{hoffman}
+\delta(W):=b(W)+L(\inset W)-U(\outset W)\le0
+\qquad\text{for every vertex set }W.
+\end{equation}
+Here $\inset W$ and $\outset W$ are the arcs entering and leaving $W$, and a function evaluated on a set denotes its sum there. For any real flow $x$ on the same graph, write $\dv x$ for outflow minus inflow. Then
+\begin{equation}\label{slack}
+\delta(W)=(b-\dv x)(W)-S(W),\quad
+S(W)=\sum_{e\in\inset W}(x-L)(e)+\sum_{e\in\outset W}(U-x)(e).
+\end{equation}
+We call the summands of $S$ \emph{slacks}. Since $\delta(W)$ is integral, showing $\delta(W)<1$ is enough. The \emph{ordinary bounds} are $L=\lfloor x\rfloor$ and $U=\lceil x\rceil$, for which all slacks are nonnegative.
+
+\begin{lemma}\label{ordinary}
+If the count on an arc respects the ordinary bounds and its users include at most one red and at most two blue paths, the arc is safe except possibly when $1+r<x<2$ and red is its only user. There is a routing respecting the ordinary bounds.
+\end{lemma}
+\begin{proof}
+Count $0$ gives $x<1$. Count $1$ gives $x<2$, so only red alone on $x>1+r$ can be unsafe. Count $2$ gives $x>1$ and count $3$ gives $x>2$, both safe. For existence ask for three paths from $s$, one to each sink. In~\eqref{slack},
+\[
+ (b-\dv x)(W)=(1-r)([s\in W]-[Q\in W])<1
+ \qquad\text{and}\qquad S(W)\ge0.\qedhere
+\]
+\end{proof}
+
+\step{The last defect}
+A \emph{defect} is an arc with $1+r<x<2$ used by red alone. A routing is \emph{provisional} if every unsafe arc is a defect. Lemma~\ref{ordinary} gives a provisional routing. For $r=1$ no defect is possible, so this already proves Theorem~\ref{three} in that case.
+
+Assume for contradiction that every provisional routing has a defect. Fix a topological order of $G$ with the sinks last. Among all provisional routings choose one whose last defect along red, $e=(u,v)$, has its tail $u$ as late as possible. We will construct a provisional routing with no defect or with all defect tails at or after $v$. Either outcome contradicts our choice.
+
+
+\newpage
+\section{Cutting at the last defect}
+Put $a=x(e)$, so $1+r<a<2$. Let $P$ consist of $u$ and all vertices with a directed path to $u$. No arc enters $P$. It contains $s$ and no sink. Every source-to-sink path therefore leaves $P$ exactly once. Red leaves along $e$. Call all other arcs leaving $P$ \emph{ports}, whether used or unused. Their total load is
+\[
+ \beta=2+r-a,\qquad r<\beta<1.
+\]
+Form the \emph{exterior} by deleting $P$ and $e$ and giving all ports a common new tail $p$. Its flow $x$ has supplies $a$ at $v$ and $\beta$ at $p$. Keep the original order with $p$ placed first. Since $a>1$, vertex $v$ cannot be a sink. The two blue paths now start at $p$ and red starts at $v$. Every exterior arc is safe, since $e$ was the last defect and earlier defects lie inside $P$.
+
+\step{Goal}
+Find exterior paths to $A,B,Q$, one starting at $p$ and two at $v$, such that the path from $p$ is blue and every unsafe arc is a defect. Section~\ref{prefix} reconnects them to $s$.
+
+\section{A direct exchange}
+Let $n(i)$ be the number of current users of an exterior arc $i$. Call $i$ \emph{marked} if $x(i)>1$ and either $n(i)=1$ or $x(i)>1+r$. Removing one user from an unmarked arc keeps it safe. Only the lower bound could fail, and it holds automatically if $x\le1$. If $x>1$, an unmarked arc has at least two users and $x\le1+r$, so at least $r$ remains.
+
+Let $c_0$ be the first vertex of red on a blue path. If there is no such contact, put $c_0=Q$. Freeze all vertices of both blue paths and all red vertices from $c_0$ on. If any of these frozen segments has a marked arc, let $h$ be one with earliest tail. A frozen vertex is \emph{allowed} if (i) it is not $Q$ in the no-contact case and (ii) either there is no such $h$ or it is at or before the tail of $h$.
+
+\step{The auxiliary problem}
+Keep the exterior arcs with unfrozen tails, with bounds
+\[
+ L=[x>1],\qquad U=1+[x\ge r].
+\]
+Add a vertex $Z$ and an arc of bounds $0,1$ from each allowed vertex to $Z$. Ask for two unit paths starting at $v$, one ending at $c_0$ and one at $Z$.
+
+A kept arc was unused or used only by red before $c_0$. Its old safety gives $x\le1$ if unused and $x\le1+r$ if used. Thus the old red segment from $v$ to $c_0$ solves the problem with just one start at $v$ and one end at $c_0$. If $v$ is frozen, then $c_0=v$. Every arc with tail before $v$ carries at most $\beta<1$, since only $p$ can supply it. Hence $v$ is allowed.
+
+\begin{lemma}\label{direct}
+If the auxiliary problem has a solution, the Goal is met with every exterior arc safe.
+\end{lemma}
+\begin{proof}
+Let $c$ be the allowed vertex from which the second path enters $Z$. The new paths $v\to c_0$ and $v\to c$ meet frozen vertices only at their ends, since kept arcs have unfrozen tails.
+
+If $c$ lies on a blue path, replace that blue prefix by $v\to c$ and the red prefix by $v\to c_0$. Otherwise contact must occur, since without contact the only frozen red vertex is the excluded $Q$. Now $c$ is on red strictly after $c_0$. Replace the prefix of a blue path through $c_0$ by $v\to c_0$ and the red prefix by $v\to c$. Retain the corresponding suffixes and the other blue path.
+
+In both cases one blue path starts at $p$, and one blue and red start at $v$. Only the new prefixes use kept arcs. Count $0$ forces $x\le1$ by $L$. Count $1$ is safe for either colour because \emph{old safety} gave $x\le1+r$ on every kept arc. Count $2$ means one blue and red, with $x\ge r$ by $U$.
+
+An arc with frozen tail can only lose users. In the first case only the blue prefix before $c$ is lost. In the second, the blue prefix before $c_0$ and the red segment from $c_0$ to $c$ share no arc. Thus at most one user is lost, always on a frozen segment with tail before $c$, hence before the tail of $h$ if it exists. Each such arc is unmarked and stays safe.
+\end{proof}
+
+\newpage
+\section{What failure forces}
+\begin{lemma}\label{region}
+Suppose the auxiliary problem has no solution. Then the exterior has a marked arc $j=(t,H)$ of load $R$ and a vertex set $X$ containing $p,t$ but excluding $v,H$ and all sinks, with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.15em]
+\item Exactly one arc $g=(w,z)$ enters $X$. Its load $k$ satisfies $k<r$, and $w<z\le t<H$ in the topological order.
+\item $1<R\le\beta+k<1+r$. The arcs other than $j$ leaving $X$ have total load $\ell:=\beta+k-R<k$.
+\item Every exterior vertex before $t$ and outside $X$ is unfrozen.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By~\eqref{hoffman}, take a set $W$ in the auxiliary graph with $\delta(W)\ge1$. For the solvable problem with just one start we have
+\[
+ \delta_{\rm old}(W)=\delta(W)-[v\in W]+[Z\in W]\le0.
+\]
+It follows that $v\in W$, $Z\notin W$ and $\delta_{\rm old}(W)=0$. Since the old red segment is feasible, equality means it attains $L$ on every auxiliary arc entering $W$ and $U$ on every auxiliary arc leaving $W$. We use three consequences.
+\begin{itemize}
+\item No allowed vertex is in $W$, since its unused arc to $Z$ would leave $W$.
+\item A kept arc leaving $W$ has count $U\ge1$, so it lies on the old red segment, $U=1$ and $x<r$.
+\item An arc of the old red segment entering $W$ has $L=1$, hence $x>1$. Red is its only user, so the arc is marked.
+\end{itemize}
+
+\partproof{The arc $h$ exists}
+Suppose otherwise. Every frozen vertex is then allowed except $Q$ in the absence of contact. Thus $W$ contains no frozen vertex except possibly $Q$, which has no outgoing arc. Every exterior arc leaving $W$ is therefore kept. Put $\gamma=[Q\in W]$. If $\gamma=1$ then $c_0=Q$, and if $\gamma=0$ then $c_0\notin W$.
+
+If the old red segment enters $W$ exactly $m$ times, it leaves $m+1-\gamma$ times. Each departure has load below $r$ and each entrance has load above $1$. Counting $x$ out of $W$ minus $x$ into $W$, with $p,A,B\notin W$, gives
+\[
+ a-r\gamma\le(m+1-\gamma)r-m\le(1-\gamma)r.
+\]
+This implies $a\le r$, a contradiction.
+
+\partproof{Choice of $j$ and $X$}
+The tail of $h$ is allowed and therefore outside $W$. Among \emph{all} marked arcs with tail outside $W$ choose $j=(t,H)$ with earliest tail. Then $t$ is at or before the tail of $h$, and $R=x(j)>1$. Let $X$ consist of the exterior vertices outside $W$ at or before $t$. Thus $v\notin X$, $t\in X$ and $H\notin X$.
+
+An exterior vertex before $t$ and outside $X$ belongs to $W$. It cannot be a sink, since the sinks come last and $t$ has an outgoing arc. If frozen, it would be allowed, being before the tail of $h$. This proves (iii).
+
+\partproof{Entrances}
+An arc entering $X$ has its tail before $t$, in $W$ and unfrozen. It is a kept arc leaving $W$, hence lies on the old red segment and has load below $r$. If there were two, the segment would re-enter $W$ between them by a marked arc with tail outside $W$ before $t$, contrary to the choice of $j$. At most one arc enters $X$. Since $j$ leaves $X$,
+\[
+ 1<R\le\beta[p\in X]+x(\inset X).
+\]
+Both terms on the right are below $1$, so both are necessary. Thus $p\in X$ and one arc $g=(w,z)$ of load $k<r$ enters $X$, with $w<z\le t<H$. We have $R\le\beta+k<1+r$. The remaining outflow and receipts in $X$ total $\ell=\beta+k-R<k<r$, since $\beta<1<R$. Every sink receives at least $r$, so $X$ contains none. This proves (i) and (ii).
+\end{proof}
+
+
+\newpage
+\section{Rounding inside and outside the region}
+Let $Y$ be the set of exterior vertices outside $X$. Since $R>1$, the vertex $H$ cannot be a sink. We send one path through $g$ and two through $j$, using no other arc leaving $X$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.92cm,>=Stealth,font=\small,
+pt/.style={draw,circle,fill=white,inner sep=1.5pt,minimum size=16pt},
+patharc/.style={->,dashed},single/.style={->,semithick}]
+\draw[fill=black!5,draw=black!40,rounded corners=4pt] (3.55,-.59) rectangle (8.12,1.85);
+\node at (5.86,1.56) {$X$};
+\node at (1.53,1.56) {$Y$ before $t$};
+\node at (10.6,1.56) {$Y$ after $t$};
+\node[pt] (v) at (.3,0) {$v$};
+\node[pt] (w) at (2.28,0) {$w$};
+\node[pt] (z) at (4.27,0) {$z$};
+\node[pt] (p) at (4.27,1.12) {$p$};
+\node[pt] (t) at (7.32,.55) {$t$};
+\node[pt] (H) at (9.48,.55) {$H$};
+\draw[patharc] (v)--(w);
+\draw[single] (w)--node[above]{$g$} (z);
+\draw[patharc] (p)--(t);
+\draw[patharc] (z)--(t);
+\draw[single] (t)--node[above]{$j$} (H);
+\draw[patharc] (H)--(11.34,1.1) node[right]{a blue sink};
+\draw[patharc] (H)--(11.34,0) node[right]{second sink};
+\draw[patharc] (v) to[out=-82,in=180] (2.55,-.96) --(11.34,-.96) node[right]{third sink};
+\end{tikzpicture}
+\captionof{figure}{One path uses $g$ and two use $j$. Dashed arrows are paths, possibly empty or sharing arcs.}\label{join}
+\end{center}
+
+\begin{lemma}\label{round}
+There are integral flows with the following decompositions and bounds.
+\begin{itemize}
+\item Inside $X$, one path from $p$ and one from $z$ both end at $t$, with ordinary bounds.
+\item Inside $Y$, two paths start at $v$ and two at $H$, with one ending at each of $w,A,B,Q$. Bounds are ordinary except that on arcs with head at or before $w$ we set $U=\max\bigl\{\bigl\lceil x\bigr\rceil,\,1+[x\ge r]\bigr\}$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+In~\eqref{slack} the omitted exits of load $\ell$ give extra receipts in $X$ and supplies in $Y$. If $z=t$ or $v=w$, take the net balance at that vertex.
+
+Inside $X$ the supplies are $\beta$ at $p$ and $k$ at $z$, with receipt $R<2$ at $t$. Thus for $C\subseteq X$,
+\[
+ \delta(C)\le(1-\beta)[p\in C]+(1-k)[z\in C]+(R-2)[t\in C]+\ell
+ \le 2-\beta-k+\ell=2-R<1.
+\]
+Inside $Y$ the supplies are $a$ at $v$, $R$ at $H$ and the extra $\ell$. The receipts are $k,1,1,r$ at $w,A,B,Q$. The extra supplies only lower $\delta$. For $C\subseteq Y$,
+\[
+ \delta(C)\le(2-a)[v\in C]+(2-R)[H\in C]-(1-k)[w\in C]-(1-r)[Q\in C]-S(C).
+\]
+Each positive coefficient is below $1$. If $v,H,w\in C$, the bound is at most $3-a-R+k<1$ since $a>1+r$, $R>1$ and $k<r$. It remains to treat $v,H\in C$ and $w\notin C$.
+
+Decompose $x$ on $Y$ into paths. The load $k$ arriving at $w$ cannot come from $H$, which is later, and at most $\ell<k$ comes from the extra supplies. Thus some positive path goes from $v$ to $w$ inside $Y$. One arc $i$ of it leaves $C$. Its tail is before $w$, hence before $t$, and outside $X$, so it is unfrozen by Lemma~\ref{region}(iii). Thus $i$ is kept and $x(i)\le1+r$. Its head is at or before $w$. The slack $U-x$ is $1-x>1-r$ if $x<r$, at least $1$ if $r\le x\le1$, and $2-x\ge1-r$ if $1<x\le1+r$. As $2-a<1-r$,
+$\delta(C)\le(2-a)+(2-R)-(1-r)<2-R<1$.
+\end{proof}
+
+\begin{lemma}\label{fallback}
+If the auxiliary problem has no solution, the Goal is still met.
+\end{lemma}
+\begin{proof}
+In $Y$ the path to $w$ starts at $v$, since $H$ is later than $w$. The other path from $v$ ends at a sink $T$. Of the two sinks reached from $H$, at least one is blue. Figure~\ref{join} shows how to join them.
+\[
+ p\to t\xrightarrow{j} H\to\text{(a blue sink)},\quad
+ v\to w\xrightarrow{g} z\to t\xrightarrow{j} H\to\text{(the other sink)},\quad v\to T.
+\]
+The middle path cannot repeat an arc since $w<H$. The paths from $v$ are one blue and red.
+
+Arc $j$ is safe with two users on $1<R<1+r$, and $g$ is safe with one user on $k<r$. Other exits of $X$ are unused with load at most $\ell<1$. Where $U$ strictly increased we have $r\le x\le1$. Only the two paths from $v$ can occur there, since the head is at or before $w$. Even both together are safe. All remaining counts obey ordinary bounds, so Lemma~\ref{ordinary} applies.
+\end{proof}
+
+
+\newpage
+\section{Reconnecting to the source}\label{prefix}
+By Lemmas~\ref{direct} and~\ref{fallback} we have exterior paths meeting the Goal. Let $f$ be the port used by the path from $p$, and put $\rho=x(f)\in(0,\beta]$. No other path uses a port, since no arc enters $p$.
+
+\begin{lemma}\label{reconnect}
+There are three paths from $s$ through $P$, two leaving by $e$ and one by $f$, such that one of the first two can be coloured red and the others blue with every arc inside $P$ safe.
+\end{lemma}
+\begin{proof}
+Take the arcs inside $P$ together with $e$ and $f$, redirecting these two to fresh ends $E,F$. Omit the other ports. Ask for three paths from $s$, two ending at $E$ and one at $F$, with bounds
+\[
+ L=[x>1]+[x>1+r],\qquad U=1+[x\ge r]+[x\ge1+r]+[x=2+r].
+\]
+\partproof{Slacks}
+For $x<r$, $r\le x<1+r$, $1+r\le x<2+r$ and $x=2+r$ the upper bounds are respectively $1,2,3,4$. Thus $U-x\ge1-r$. The slack $x-L$ is negative only for $1+r<x<2$, when it exceeds $-(1-r)$. Call these arcs \emph{heavy}. The arc $e$ is heavy.
+
+\partproof{A path through all heavy arcs}
+In a decomposition of the original flow, each heavy arc carries more than $1+r>(2+r)/2$. Apply the path observation of Section~\ref{tools} to the heavy arcs inside $P$ together with $e$. Every internal heavy arc precedes $e$, since nothing returns to $P$. Redirect the head of $e$ to obtain a path $\Pi$ from $s$ to $E$ containing all the heavy arcs of the restricted graph. The only other exit, $f$, has load $\rho<1$.
+
+\partproof{Feasibility}
+Suppose $m$ heavy arcs enter a set $C$. All lie on $\Pi$, so $\Pi$ leaves $C$ at least $m+[s\in C]-[E\in C]$ times. Each departure contributes at least $1-r$ to $S(C)$, and only the $m$ heavy entrances can contribute negatively. Hence $S(C)\ge(1-r)([s\in C]-[E\in C])$. The omitted ports act as extra receipts of total load $2+r-a-\rho$. By~\eqref{slack},
+\[
+\begin{aligned}
+ \delta(C)&\le(1-r)[s\in C]-(2-a)[E\in C]-(1-\rho)[F\in C]+(2+r-a-\rho)-S(C)\\
+ &\le(a-1-r)[E\in C]+(2+r-a-\rho)\le1-\rho<1.
+\end{aligned}
+\]
+
+\partproof{Colouring}
+Call an arc with count $2$ and $x<1$ a \emph{light double}. There $x\ge r$ by the upper bound. Select all light doubles \emph{and the arc $e$}. The only arc into $E$ is $e$, so its count is also $2$.
+
+Temporarily decompose the integral flow into three unit paths. Each selected arc has two users, so every pair of selected arcs shares a user. By the path observation in Section~\ref{tools}, we can join the corresponding segments in topological order, switching paths at a shared arc as needed. This gives a path in the support of the integral flow, possibly different from all three original paths. It starts at $s$ and ends at $E$ since $e$ is last. If there are no light doubles, simply take either path through $e$.
+
+Colour this path red and subtract one unit along it. The remaining counts are nonnegative and integral with two units supplied at $s$ and one received at each of $E,F$. Decompose them afresh into two blue paths. This preserves every original arc count.
+
+\partproof{Safety}
+Count $0$ forces $x\le1$, and count $1$ forces $x\le1+r$, safe for either colour. Count $2$ is safe if $x\ge1$. Otherwise the arc is a light double carrying red and one blue on $x\ge r$. Count $3$ forces $x\ge1+r$.
+\end{proof}
+
+
+\begin{proof}[Proof of Theorem~\ref{three}]
+Join the prefixes to the exterior paths. Red and one blue path pass through $e$ to $v$ and continue by colour. The other blue path passes through $f$ and continues as the path from $p$. Arc $e$ carries $1+r$ against $1+r<a<2$, and $f$ carries $1$ against $0<\rho<1$. Unused ports have load below $1$. All these arcs and all arcs inside $P$ are safe.
+
+Every remaining unsafe arc is a defect on the red path from $v$ onwards. The new routing is provisional and any defect has its tail at or after $v$, hence strictly after $u$. This contradicts our choice of $e$ and proves the theorem.
+\end{proof}
+
+\newpage
+\begin{proof}[Proof of the corollary]
+Scale the demands to $1\ge d\ge d'>0$. By path decomposition write $x=f+g$ where $f$ supplies the first sink and $g$ supplies the other two. The flow $x^*=f+g/d$ has the same support and demands $1,1,d'/d$. Take paths for $x^*$ by Theorem~\ref{three}.
+
+On each arc let $\xi$ be the first path's load minus $f$ and let $\eta$ be the other paths' combined load at their original demands minus $g$. Then $|\xi|\le1$ since $0\le f\le1$, and $|\xi+\eta/d|\le1$ by the theorem. The original signed error is the convex combination
+\[
+ \xi+\eta=(1-d)\xi+d\bigl(\xi+\eta/d\bigr).
+\]
+Its absolute value is at most $1$. Scaling back proves the claim.
+\end{proof}
+
+\section{Seven sinks: the network}\label{block}
+We use new notation in these two sections. Set $D=296$. Trace each path backwards from its sink to $s$, carrying a token of weight equal to the demand. If the error is at most $D$, each arc of load $x$ carries weight in $[x-D,x+D]$. In particular, no arc of load above $D$ can be empty. All loads and demands are integers, so ruling out error at most $296$ proves the lower bound $297$.
+
+\step{The block}
+The network has four copies of Figure~\ref{gadget}. Flow enters on $K,L$ and leaves on $A,M,H$. Each of the $17$ vertices has one arc in and two out or two in and one out.
+
+\begin{center}
+\begin{tikzpicture}[x=.037cm,y=.033cm,>=Stealth,
+dot/.style={circle,fill=black,inner sep=0pt,minimum size=4pt,outer sep=.4pt},
+arcname/.style={fill=white,inner sep=1.35pt,font=\small},
+edge/.style={-{Stealth[length=4.1pt,width=3.4pt]},line width=.55pt}]
+\foreach \name/\x/\y in {k/38/149,l/38/77,gi/82/45,gf/82/-15,qb/127/-15,pq/127/110,io/194/65,vo/168/110,vw/168/149,az/213/149,yr/264/18,ht/330/18,lr/264/86,rt/302/121,ab/346/121,aa/381/149,bb/381/92}
+  \node[dot] (\name) at (\x,\y) {};
+\draw[edge] (0,149)--node[arcname,pos=.30]{$K$}(k);
+\draw[edge] (0,77)--node[arcname,pos=.30]{$L$}(l);
+\draw[edge] (k)--node[arcname]{$v$}(vw);
+\draw[edge] (k) .. controls (4,90) and (24,19) .. node[arcname,pos=.58]{$g$}(gf);
+\draw[edge] (l)--node[arcname]{$P$}(pq);
+\draw[edge] (l)--node[arcname]{$G$}(gi);
+\draw[edge] (gi)--node[arcname]{$f$}(gf);
+\draw[edge] (gi)--node[arcname,pos=.52]{$I$}(io);
+\draw[edge] (gf)--node[arcname]{$F$}(qb);
+\draw[edge] (qb)--node[arcname,pos=.43]{$q$}(pq);
+\draw[edge] (qb) .. controls (260,-15) and (350,-18) .. node[arcname,pos=.40]{$b$}(369,43)
+  .. controls (374,58) and (374,73) .. (bb);
+\draw[edge] (pq)--node[arcname]{$V$}(vo);
+\draw[edge] (io)--node[arcname]{$o$}(vo);
+\draw[edge] (io)--node[arcname,pos=.49]{$\ell$}(lr);
+\draw[edge] (vo)--node[arcname]{$W$}(vw);
+\draw[edge] (vw)--node[arcname]{$U$}(az);
+\draw[edge] (az)--node[arcname]{$a$}(aa);
+\draw[edge] (az)--node[arcname,pos=.30]{$Z$}(yr);
+\draw[edge] (yr)--node[arcname]{$Y$}(ht);
+\draw[edge] (yr)--node[arcname]{$r$}(lr);
+\draw[edge] (ht)--node[arcname]{$t$}(rt);
+\draw[edge] (lr)--node[arcname]{$R$}(rt);
+\draw[edge] (rt)--node[arcname]{$X$}(ab);
+\draw[edge] (ab)--node[arcname]{$a'$}(aa);
+\draw[edge] (ab)--node[arcname]{$b'$}(bb);
+\draw[edge] (aa)--node[arcname]{$A$}(420,149);
+\draw[edge] (bb)--node[arcname]{$M$}(420,92);
+\draw[edge] (ht)--node[arcname,pos=.55]{$H$}(420,18);
+\end{tikzpicture}
+\captionof{figure}{One block. Arrows show the flow direction. Tokens travel backwards. Only dots are vertices.}\label{gadget}
+\end{center}
+\noindent Each equation describes one vertex, with incoming arcs on the left and outgoing arcs on the right.
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\small\medmuskip=2mu\thickmuskip=3mu
+$K=v+g,\hspace{.46em}L=P+G,\hspace{.46em}G=I+f,\hspace{.46em}F=q+b,\hspace{.46em}I=o+\ell,\hspace{.46em}U=a+Z,\hspace{.46em}Z=Y+r,\hspace{.46em}Y=t+H,\hspace{.46em}X=a'+b'$\\[2pt]
+$g+f=F,\quad P+q=V,\quad V+o=W,\quad v+W=U,\quad \ell+r=R,\quad R+t=X,\quad a+a'=A,\quad b+b'=M$
+\end{minipage}
+\begin{center}
+\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrr@{\qquad}lrrrr@{\qquad}lrrrr@{}}
+\toprule
+Arc &1&2&3&4&Arc&1&2&3&4&Arc&1&2&3&4\\
+\cmidrule(r){1-5}\cmidrule(r){6-10}\cmidrule{11-15}
+$A$&296&296&295&295&$R$&198&251&230&198&$V$&295&295&295&295\\
+$M$&199&252&231&199&$Y$&194&247&226&194&$P$&97&203&160&97\\
+$H$&95&201&159&95&$\ell$&97&203&161&97&$q$&198&92&135&198\\
+$a$&99&46&67&98&$r$&101&48&69&101&$F$&297&297&297&297\\
+$a'$&197&250&228&197&$Z$&295&295&295&295&$f$&99&46&67&99\\
+$b$&99&205&162&99&$U$&394&341&362&393&$g$&198&251&230&198\\
+$b'$&100&47&69&100&$v$&97&44&65&96&$I$&99&205&163&99\\
+$X$&297&297&297&297&$W$&297&297&297&297&$G$&198&251&230&198\\
+$t$&99&46&67&99&$o$&2&2&2&2&$K$&295&295&295&294\\
+&&&&&&&&&&$L$&295&454&390&295\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Loads in blocks 1 to 4.}\label{loads}
+\end{center}
+
+
+\newpage
+\step{Connecting the blocks}
+A subscript on a block arc denotes its block.
+\begin{itemize}
+\item The arcs $A_1,A_2$ and a further arc $J$ of load $296$ end at three sinks of demand $296$ each. The arcs $M_1,M_2,M_3,M_4$ end at four sinks of demands $199,252,231,199$, respectively.
+\item A vertex with incoming arcs $H_1$ (load $95$) and $H_2$ ($201$) has outgoing arc $J$.
+\item At two separate vertices, $A_3$ and $H_3$ feed $L_2$ ($454$), and $A_4$ and $H_4$ feed $L_3$ ($390$).
+\item An arc from $s$ supplies $1180$ to $u_3$. This vertex sends $295$ into $K_3$ and $885$ to $u_2$. Then $u_2$ sends $295$ into $K_2$ and $590$ to $u_1$, which feeds $K_1$ and $L_1$.
+\item A second arc from $s$ supplies $589$ to $u_4$, which feeds $K_4$ and $L_4$.
+\end{itemize}
+This gives $83$ vertices and $117$ arcs. The blocks can be ordered $4,3,2,1$ from upstream to downstream. The source sends $1180+589=1769$, the sum of the demands.
+
+\section{Seven sinks: the hand proof}\label{hand}
+Suppose the error is at most $296$. Call a token of weight $296$ \emph{big}. Write $m$ for the token on $M$ and its weight $199$, $231$ or $252$. An arc name may also denote its token set.
+
+
+\begin{center}
+\small\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}lcrrrr@{\qquad}lcrrrr@{}}
+\toprule
+Tokens & Arc & 1 & 2 & 3 & 4 & Tokens & Arc & 1 & 2 & 3 & 4\\
+\cmidrule(r){1-6}\cmidrule{7-12}
+one big and $m$ & $Y$ &301&301&301&301 & two big & $Z$ &297&297&297&297\\
+ & $R$ &297&297&297&297 & & $v$ &495&548&527&496\\
+ & $I$ &396&343&364&396 & & $V$ &297&297&297&297\\
+ & $G$ &297&297&297&297 & & $K$ &297&297&297&298\\
+ & $g$ &297&297&297&297 & two big and $m$ & $U$ &397&503&461&398\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Token weight minus load in each block. All entries exceed $296$. The arcs $X,W,F$ have load $297$ in every block, so none can be empty.}\label{forbidden}
+\end{center}
+
+\begin{lemma}\label{force}
+Suppose a block receives one big token on $A$, one big token on $H$ and the token $m$ on $M$, with no other tokens. Then only $m$ leaves on $K$, and both big tokens leave on $L$.
+\end{lemma}
+\begin{proof}
+Write $\alpha$ and $\eta$ for the tokens on $A$ and $H$, respectively. Table~\ref{forbidden} excludes the listed combinations, their supersets and the combinations obtained by replacing $m$ by a big token.
+
+\partproof{Arc $t$ is empty}
+The arc $Y$ collects $\eta$ and whatever is on $t$, and cannot hold two tokens. Hence $t=\varnothing$ and $Y=\{\eta\}$. In particular $\eta$ cannot also travel on $X$. Thus $X$ can hold only $\alpha$ and $m$, and $R$ receives everything on $X$. Since $X$ has load $297$ it is nonempty, while $R$ cannot hold both. Exactly two cases remain.
+
+\partproof{Case 1. $X=\{\alpha\}$}
+Then $a=\varnothing$ and $b=\{m\}$. The arc $Z$ collects $\eta$ and whatever is on $r$, and cannot hold two big tokens. Thus $\alpha$ takes $\ell$ and $U=Z=\{\eta\}$. The arc $I$ collects $\ell$ and $o$ and cannot hold two tokens, so $o=\varnothing$. Since $W$ cannot be empty, $W=\{\eta\}$, $v=\varnothing$ and $V=\{\eta\}$. The arc $G$ collects $f$ and $I=\{\alpha\}$ and cannot hold two tokens. Hence $f=\varnothing$ and everything on $F$ takes $g$. In particular $m$ goes from $b$ to $F$ to $g$. Since $g$ cannot hold two tokens, $q=\varnothing$ and $\eta$ takes $P$. Thus $K=g\cup v=\{m\}$ and $L=P\cup G=\{\eta,\alpha\}$.
+
+\partproof{Case 2. $X=\{m\}$}
+Then $a=\{\alpha\}$ and $b=\varnothing$. The arc $U$ receives $\alpha$ from $a$ and $\eta$ from $Z$, and cannot hold $m$ too. Thus $m$ takes $\ell$, and $U=\{\alpha,\eta\}$. Again $o=\varnothing$, so $V$ holds everything on $W$. Neither $v$ nor $V$ can hold two big tokens, so each holds one. Since $F$ is nonempty and $b$ is empty, the token on $V$ takes $q$ to $F$. As $I=\{m\}$, we again have $f=\varnothing$. The big token on $F$ therefore takes $g$. Now $K$ collects $g$ and $v$ and holds two big tokens, which is impossible.
+\end{proof}
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{seven}]
+\emph{Lower bound.} Follow the token on $J$. It continues on $H_1$ or $H_2$. In blocks 1 and 2 the arc $A$ carries the big token of its own sink.
+
+If the token takes $H_1$, Lemma~\ref{force} puts two big tokens on $L_1$, of load $295$. But $592-295=297>296$. Hence it takes $H_2$.
+
+Lemma~\ref{force} for block 2 puts exactly two tokens on $L_2$, both big. They continue on $A_3$ (load $295$) and $H_3$ ($159$). Neither arc can hold both, since $592-295$ and $592-159$ exceed $296$. Thus each holds one. Lemma~\ref{force} for block 3 puts two big tokens on $L_3$. They likewise split between $A_4$ ($295$) and $H_4$ ($95$). Lemma~\ref{force} for block 4 now puts both on $L_4$, of load $295$. This is impossible. Every routing therefore has error at least $297$.
+
+\partproof{Upper bound}
+In Table~\ref{paths}, the four arcs into $u_1,u_2,u_3,u_4$ carry $495,747,978,791$, respectively. Their absolute errors are $95,138,202,202$. Arc $J$ is exact.
+
+Among block arcs, the only loads above $297$ occur on $U_1,U_2,U_3,U_4,L_2,L_3$. All six arcs are used. No block arc has more than two users. A used arc loses at most $454-199=255$. A single user adds at most $296$, and two users add at most $592-295=297$ on loads of at least $295$. The only doubly used arcs below $295$ are $R_3$ and $K_4$, with increases $527-230=297$ and $495-294=201$. This verifies the upper bound. The maximum is attained, for example, on the unused arc $X_1$.
+\end{proof}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rll@{}}
+\toprule
+Demand & Prefix from the source & Remaining arcs in flow order\\
+\midrule
+$296$ & $s\to u_4$ & $K_4\ v_4\ U_4\ Z_4\ Y_4\ H_4\ L_3\ P_3\ V_3\ W_3\ U_3\ Z_3\ Y_3\ H_3\ L_2\ G_2\ f_2$\\
+ & & $F_2\ q_2\ V_2\ W_2\ U_2\ Z_2\ Y_2\ H_2\ J$\\
+$296$ & $s\to u_4$ & $L_4\ P_4\ V_4\ W_4\ U_4\ Z_4\ r_4\ R_4\ X_4\ a'_4\ A_4\ L_3\ G_3\ I_3\ \ell_3\ R_3\ X_3$\\
+ & & $a'_3\ A_3\ L_2\ P_2\ V_2\ W_2\ U_2\ a_2\ A_2$\\
+$296$ & $s\to u_3\to u_2\to u_1$ & $K_1\ v_1\ U_1\ a_1\ A_1$\\
+$252$ & $s\to u_3\to u_2$ & $K_2\ g_2\ F_2\ b_2\ M_2$\\
+$231$ & $s\to u_3$ & $K_3\ v_3\ U_3\ Z_3\ r_3\ R_3\ X_3\ b'_3\ M_3$\\
+$199$ & $s\to u_3\to u_2\to u_1$ & $K_1\ g_1\ F_1\ b_1\ M_1$\\
+$199$ & $s\to u_4$ & $K_4\ g_4\ F_4\ b_4\ M_4$\\
+\bottomrule
+\end{tabular}
+\captionof{table}{A routing of error $297$. A continuation line belongs to the preceding path.}\label{paths}
+\end{center}
+
+\begingroup
+\small
+\begin{thebibliography}{4}
+\raggedright
+\setlength{\itemsep}{1pt}
+\bibitem{BLRT} K.~B\'erczi, S.~Liu, V.~Reis and J.~Tarnawski.
+\emph{Weighted Equitability and Matroid-Constrained Discrepancy}.
+\href{https://arxiv.org/abs/2608.13983}{arXiv:2608.13983} (2026), Theorem~17.
+\bibitem{MS} S.~Morell and M.~Skutella.
+\emph{Single source unsplittable flows with arc-wise lower and upper bounds}.
+Mathematical Programming \textbf{192} (2022), 477--496.
+\href{https://doi.org/10.1007/s10107-021-01704-4}{doi:10.1007/s10107-021-01704-4}.
+\bibitem{GLRRS} N.~Garg, S.~Liu, R.~Ravi, V.~Reis and M.~Singh.
+\emph{Unsplittable Flow Rounding and Weighted Discrepancy}.
+\href{https://hexagonmath.org/2612.09534v1}{Hexagon 2612.09534v1} (2026).
+\bibitem{TVZ} V.~Traub, L.~Vargas Koch and R.~Zenklusen.
+\emph{Single-Source Unsplittable Flows in Planar Graphs}.
+Proc.\ 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA), 639--668.
+\href{https://doi.org/10.1137/1.9781611977912.24}{doi:10.1137/1.9781611977912.24}.
+\end{thebibliography}
+\endgroup
+\end{document}

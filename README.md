@@ -1,50 +1,50 @@
-# Three paths with two equal largest demands
+# Two-sided single-source routing
 
-**Charles Mish · Working paper · Revision 7 · 27 December 2026**
+**Charles Mish · Working paper · 29 December 2026**
 
-[Read the paper (PDF, 10 pages)](r7/MIRROR-Three-Direct-r7.pdf) · [Download the reproducibility package](MIRROR-Three-Direct-r7.zip?raw=true) · [View the TeX source](r7/MIRROR-Three-Direct-r7.tex)
+[Read the nine-page draft](notes/Two-Sided-Routing-Draft.pdf) · [LaTeX source](notes/Two-Sided-Routing-Draft.tex) · [Follow the two choices](seven/README.md) · [Python verifier](seven/verify_seven.py)
 
-A single source sends a real flow to three sinks on a finite directed acyclic multigraph. The sinks receive $1$, $1$ and $r$, with $0 < r \leq 1$. Can we give each sink just one path, using only edges that carried positive flow, and keep the change in load on **every edge** within one unit in either direction?
+A single source supplies a collection of sinks in a directed acyclic network. The original flow can split. Now choose one path per sink in the positive support of that flow and send the sink's entire demand along it. Can every edge stay within the largest demand of its original load, in either direction? There is no cost constraint.
 
-This draft proposes a constructive proof. For an original load $x(e)$ and paths $P_A,P_B,P_Q$, the target is
+[Bérczi, Liu, Reis and Tarnawski](https://arxiv.org/abs/2608.13983) disproved the general Morell–Skutella conjecture. The family in their Theorem 17 starts at 17 sinks. This draft asks how few sinks suffice for failure.
 
-$$
-\left|\mathbf{1}_{e\in P_A}+\mathbf{1}_{e\in P_B}+r\mathbf{1}_{e\in P_Q}-x(e)\right|\leq 1.
-$$
+| Result proposed in the draft | Where to read |
+| --- | --- |
+| **Three sinks.** The bound holds for demands 1, 1, r with 0 < r ≤ 1. A rescaling argument extends it to any three positive demands. | Sections 2–7, with the corollary on page 7 |
+| **Seven sinks.** An 83-vertex, 117-arc example has demands 296, 296, 296, 252, 231, 199, 199 and minimum error 297. | Sections 8–9 on pages 7–9, readable on their own |
 
-The graph can be nonplanar and $1/r$ need not be an integer. The claim has no cost constraint.
+If both arguments hold, the smallest counterexample has between four and seven sinks. Can four already fail?
 
 > **Review status**  
-> AI systems were used extensively to develop, write, illustrate and test the argument. The proposed proof awaits independent human review. Pointers to prior work, corrections and counterexamples are welcome in [Issues](https://github.com/CharlesMish/three-path-rounding/issues).
+> AI systems were used extensively in the search, arguments, writing, code and illustrations. The draft awaits independent expert review. [Corrections and references](https://github.com/CharlesMish/three-path-rounding/issues) are welcome.
 
-## A repair in eighths
+## Check the seven-sink example
 
-Page 2 gives a visual guide to the proof. Page 9 shows why a failed first exchange matters. In that example $r=5/8$, and initially the smaller demand alone uses an edge carrying $14/8$ in the original flow. The construction reroutes a unit demand to join it.
-
-| Edge | Original load | Before repair | After repair |
-|---|---:|---:|---:|
-| $sv$ | 14/8 | 5/8 | 13/8 |
-| $vw$ | 8/8 | 5/8 | 13/8 |
-| $wz$ | 4/8 | 5/8 | 8/8 |
-| $zH$ | 9/8 | 8/8 | 16/8 |
-
-Across the whole graph the maximum absolute error falls from **9/8 to 7/8**. Sections 4–6 explain how the failed exchange identifies a region with one entrance and why a repair moves any remaining violation downstream.
-
-## Reproduce the checks
-
-Use Python 3.10 or newer with assertions enabled. All scripts use the standard library. After cloning, run the following from the repository root.
+From the repository root, run the following with Python 3.9 or newer and assertions enabled. The verifier is a single file using only the standard library.
 
 ```sh
-python3 -B verify.py
-cd r7
-python3 -B unified.py both_need_lift.json
-python3 -B replay.py
+python3 -B seven/verify_seven.py
 ```
 
-The first command checks the archived ZIP, the manuscript and every extracted file. The example prints `"normalized_error": "7/8"`. The replay checks 98 manifest entries and compares ten program outputs with their saved logs.
+It checks the directed acyclic graph, conservation, all 40 entries in Table 2, the 1,040 local path triples per block in Lemma 7, and the explicit routing in Table 3. A reverse topological count then checks every edge, including unused ones. Paths are distinguished by their named sinks, even for equal demands.
 
-If you downloaded just the reproducibility ZIP, open the extracted `MIRROR-Three-Direct-r7` folder and start with the `unified.py` command above.
+| Maximum absolute error allowed | Number of routings |
+| ---: | ---: |
+| 296 | 0 |
+| 297 | 1,447,818,420 |
 
-For the extended enumeration, run `python3 -B replay.py --full` in the same folder. The [recorded run](r7/range-full.log) covers 4,521,880 flow assignments on an ordered six-vertex graph through denominator 8 and repairs all 491,130 defective starting triples. These are finite tests. The general argument is in the manuscript.
+The lower bound and matching routing are both in the paper. The program checks this particular network. The proof for arbitrary three demands is mathematical.
 
-See the [reproduction guide](r7/START_HERE.md) for the input format, individual checks and XeLaTeX instructions. [Appendix B](r7/MIRROR-Three-Direct-r7.pdf#page=10) explains why adding cost preservation changes the question.
+## Build the paper
+
+Use a TeX Live installation with pdfLaTeX, TikZ, Latin Modern and the packages listed in the source. Both diagrams are in the source file.
+
+```sh
+cd notes
+pdflatex -halt-on-error Two-Sided-Routing-Draft.tex
+pdflatex -halt-on-error Two-Sided-Routing-Draft.tex
+```
+
+## Earlier work
+
+[Revision 7](https://github.com/CharlesMish/three-path-rounding/releases/tag/r7) covers the case of two equal largest demands. Its [original README](r7-guide.md) includes the repair example and reproduction instructions. The original archive, extracted files and root `verify.py` remain unchanged. That script checks the R7 archive only.
