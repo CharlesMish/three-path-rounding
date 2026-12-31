@@ -1,18 +1,18 @@
 cff-version: 1.2.0
-message: "Please cite the working paper and identify the draft you used."
-title: "Two-sided single-source routing: a three-sink theorem and a seven-sink counterexample"
+message: "Please identify the paper and draft date you used. The preferred citation is for the proposed strict bound."
+title: "Two-sided single-source routing"
 authors:
   - family-names: Mish
     given-names: Charles
-version: "2026-12-30"
+version: "2026-12-31"
 repository-code: "https://github.com/CharlesMish/three-path-rounding"
 preferred-citation:
   type: unpublished
-  title: "Two-sided single-source routing: a three-sink theorem and a seven-sink counterexample"
+  title: "Strict routing for three sinks"
   authors:
     - family-names: Mish
       given-names: Charles
   year: 2026
   month: 12
-  notes: "Working paper, 30 December 2026. Draft for independent review."
-  url: "https://github.com/CharlesMish/three-path-rounding/blob/main/notes/Two-Sided-Routing-Draft.pdf"
+  notes: "Working paper, 31 December 2026. AI-assisted proposed proof awaiting independent human expert review."
+  url: "https://github.com/CharlesMish/three-path-rounding/blob/main/notes/Strict-Three-Sinks.pdf"

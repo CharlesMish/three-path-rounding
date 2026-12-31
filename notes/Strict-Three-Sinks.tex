@@ -1,0 +1,413 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.82in,paperheight=10.65in,left=.73in,right=.73in,top=.78in,bottom=.79in,headheight=15pt,headsep=12pt,footskip=27pt]{geometry}
+\usepackage{fontspec,amsmath,amssymb,booktabs,graphicx,xcolor,tikz,fancyhdr}
+\usepackage[hidelinks,bookmarksopen=true,pdftitle={Strict routing for three sinks},pdfauthor={Charles Mish}]{hyperref}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\definecolor{ink}{HTML}{152C3F}
+\definecolor{sea}{HTML}{00665E}
+\definecolor{light}{HTML}{EAF5F1}
+
+\definecolor{soft}{HTML}{466177}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{soft}NETWORK FLOWS\quad / \quad THREE SINKS}
+\fancyhead[R]{\sffamily\footnotesize\color{sea}WORKING PAPER\quad 31 DEC 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{soft}Charles Mish\quad / \quad AI-assisted working paper\quad / \quad Independent expert review pending}
+\fancyfoot[R]{\sffamily\bfseries\color{sea}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\renewcommand{\arraystretch}{1.18}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus .4pt minus .4pt}
+\setlength{\emergencystretch}{1.9em}
+\linespread{1.017}
+\newcommand{\pg}[3]{\clearpage\pdfbookmark[1]{#2}{p#1}{\color{sea}\sffamily\bfseries\small #1\quad\MakeUppercase{#2}\par}\vspace{-1pt}{\color{ink}\bfseries\fontsize{19}{22}\selectfont #3\par}\vspace{2pt}}
+\newcommand{\hd}[1]{\par\smallskip{\sffamily\bfseries\color{sea}\fontsize{12}{14}\selectfont #1}\par\nobreak\vspace{-3pt}}
+\newcommand{\hl}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{8pt}\noindent\colorbox{light}{\parbox{\dimexpr\linewidth-16pt\relax}{\color{ink}#1}}\par\endgroup\smallskip}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\BR}{\mathrm{BR}}
+\newcommand{\inn}{\mathrm{in}\,}
+\newcommand{\out}{\mathrm{out}\,}
+\newcommand{\pp}{\Pi}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\st}{\star}
+\newcommand{\leftside}{\mathsf C}
+\newcommand{\rightside}{\mathsf O}
+\newcommand{\sq}{\hfill$\square$}
+\begin{document}
+\color{ink}
+\pg{01}{Proposed theorem / Charles Mish}{Strict routing for three sinks}
+\hl{Let a nonnegative flow $x$ on a finite directed acyclic graph supply three destinations from a single source, with demands $d_1\ge d_2\ge d_3>0$. There exist paths $P_i$ from the source to the respective destinations, using only arcs of positive load, such that on every arc $e$, including unused arcs,
+\[
+ \left|\,\sum_{i=1}^3 d_i\,\mathbf1_{e\in P_i}-x_e\,\right|<d_1 .
+\]}
+The earlier threshold manuscript [2] proves the non-strict bound for three sinks. Its Section 9 asks whether strictness holds when $d_1=d_2>d_3$. This draft proposes an affirmative answer for real loads and demands, with no width restriction or computational premise.
+\hd{Why keep more than one routing?}
+One partial routing can leave two users together with no way to separate them later. We keep several placements at selected cuts. Different placements can use different smaller auxiliary flows.
+\hd{Two reductions}
+\textbf{Make the two largest demands equal.} Decompose $x$ into paths and divide the flow to destination 1 by $d_1$ to obtain a unit flow $f$. Then $x\ge d_1 f$. Apply the equal-largest case to $x-(d_1-d_2)f$, with demands $d_2,d_2,d_3$. Restoring the first demand changes the signed error by
+\[
+ (d_1-d_2)(\mathbf1_{e\in P_1}-f_e).
+\]
+Its magnitude is at most $d_1-d_2$. The old error was strictly below $d_2$, and all paths remain supported.
+
+\textbf{Make the data integral.} Scale the demands to $1,1,r$. For $r=1$, round the flow integrally between its arcwise floors and ceilings with the unit withdrawals fixed. Decomposition gives the result. Otherwise preserve the balances, the exact positive support and $0<r<1$. On each arc, for every subset of users whose error is at least one, retain the signed linear inequality expressing that violation. For example, keep $1+r-x_e\ge1$ if that is why blue and red together fail.
+
+This finite rational linear system has a rational point. Keep tight inequalities as equalities and approximate within that rational affine space, preserving all strict slacks. Every strict use at the new point is strict at the old one. Clearing denominators reduces the question to integers $D,D,d$, with $0<d<D$.
+\hd{Proof map}
+Pages 2--3 define the tables and the smaller flows. Page 4 proves $2d\le D$. Pages 5--6 reduce every $2d>D$ case to a single lemma for $n,n,n-1$, with $n=\lceil D/(D-d)\rceil$. Pages 7--8 set up the transfers. Pages 9--12 prove they preserve enough choices. Page 13 illustrates the switch between tables. Page 14 gives context and an algorithm.
+
+\pg{02}{Layering the graph}{What to keep at a cut}
+Two interchangeable blue users weigh $D$ each and red weighs $d$. A use is \emph{strict} when the absolute arc error is below $D$. Write
+\[
+ c=D-d,\qquad h=D+d=2D-c,\qquad N=2D+d=3D-c .
+\]
+Delete zero-load arcs. Move each withdrawal to the end of a private arc of its demand. Process vertices in topological order, keeping the delivery arcs live to the end. Each unit of reference load is a \emph{tick}. The arcs crossing such a cut are the \emph{live wires}. Their loads total $N$. A \emph{segment} is the portion between two cuts, allowing the source and delivery as endpoints.
+\hd{The boundary table}
+Call a wire of load $h$ heavy. At most one is live since $2h>N$. A cut with this wire $H$ and $D$ distinct unit wires, called \emph{slots}, is an \emph{interface}. A table records possible placements of the three users. Each row is a separate choice. The only strict possibilities are
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Row & On $H$ & On $i$ & On $j\ne i$\\\midrule
+Good $G_i$ & both blues & red & empty\\
+Mixed $M_i$ & blue and red & blue & empty\\
+Arrow $i\to j$ & blue & red & blue\\\bottomrule
+\end{tabular}
+\end{center}
+All unmentioned slots are empty. A slot is \emph{good} if $G_i$ is present and \emph{bad} otherwise. A segment may start at the source or with any table satisfying the stated hypothesis. Its output table contains \emph{all} strict continuations from the offered rows. Match users on identical wires to concatenate witnesses. Name the blues at delivery.
+\hd{Layers}
+Keep prescribed boundaries. Replace each internal load above $h$ by parallel branches.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Load & Branches & Why their combined use fits\\\midrule
+$h<x<2D$ & $h,x-h$ & A blue is present, so weight lies in $[D,N]$.\\
+$2D\le x<N$ & $D,x-D$ & Both used, so weight lies in $[h,N]$.\\
+$x=N$ & $h,D$ & All paths use this bundle.\\\bottomrule
+\end{tabular}
+\end{center}
+Indeed any supported path can be included with positive weight in a flow decomposition, adding a temporary source and drain if necessary. It cannot avoid a full-load arc.
+
+Record a cut at each heavy wire, once per such wire. Split each exterior wire there into units and rejoin its own units before continuing, retaining its original load constraint. Use subdivisions for wires spanning cuts. The resulting \emph{layers} have internal loads $0<x<h$. Any solution of the refinement projects to the original segment. It suffices to preserve a table condition through one layer and to deliver from that condition or the source.
+
+\pg{03}{Common tools}{Selecting an auxiliary flow}
+Set $n=\lceil D/c\rceil$, so $(n-1)c<D\le nc$. Our auxiliary demands are $n,n,n-1$. At an auxiliary interface use $n$ slots. To \emph{keep} a slot is to assign it one auxiliary tick. Omitted slots stay empty. Give the heavy wire load $2n-1$. At original delivery keep loads $n,n,n-1$ on the private arcs. An internal load may round to $2n-1$, so the auxiliary problem must allow additional interfaces.
+\hd{Lemma 1. Every strict auxiliary routing lifts}
+On each internal arc of load $x$, seek an integral auxiliary load between $L$ and $U$ as follows. The last two columns express $U=ns-\epsilon$ for the cut calculation on page 6.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Original range & $L$ & $U$ & $s$ & $\epsilon$\\\midrule
+$0<x\le d$ & $0$ & $n-1$ & 1 & 1\\
+$d<x\le D$ & $n[x=D]$ & $n$ & 1 & 0\\
+$D<x<h$ & $n$ & $2n-1$ & 2 & 1\\\bottomrule
+\end{tabular}
+\end{center}
+Brackets denote indicators. In $L$ the factor $[x=D]$ is one exactly at $D$. Both singletons fit every original internal load since $0<x<D+d$. An auxiliary empty use forces $x<D$, a mixed pair forces $x>d$ and two blues force $x>D$. A triple cannot fit. Delete auxiliary zeros. The heavy wire and kept slots allow the same rows at both scales. Page 4 checks one special output separately. Temporary arcs used to select slots are removed before routing. Only rows avoiding all omitted slots are needed at the input. \sq
+\hd{Cut test}
+Write $U(\inn S)$ for the sum of upper bounds on arcs entering $S$, and similarly for the other sums. For integral bounds and prescribed divergence $b$ (out minus in) of total zero, integral feasibility is equivalent to nonnegativity on every vertex set $S$ of either cut function
+\[
+ K=b(S)+U(\inn S)-L(\out S),\qquad
+ R=U(\out S)-L(\inn S)-b(S).
+\]
+They are complementary tests. Subtract lower bounds and use integral max flow. Both functions are submodular, even before balancing $b$, since each is a directed cut of capacities $U-L$ plus a modular function.
+\hd{Lemma 2. Joining sets of value one}
+Suppose a nonnegative integral submodular function is positive on any set containing a labelled vertex. Two sets of value one sharing a label have union of value one. Indeed their intersection and union each cost at least one, while their sum costs at most two. Thus the maximal nonempty label sets so obtained are disjoint. This also works among sets excluding a fixed vertex. Count multiple labels at the same vertex separately. \sq
+
+\pg{04}{At most one half}{Five ticks and an optional withdrawal}
+\textbf{Lemma 3.} For $2d\le D$ require all good and mixed rows and a partition into blocks of size at most $d$ with both arrows across blocks. This condition continues, and delivery is possible, also from a true source.
+\hd{What five ticks give}
+Here $n=2$. Two old slots in distinct blocks have all six rows on $3,1,1$. Attach a temporary source and drain. Trace a positive unit path backwards from the desired red exit. Subtract it and halve the four remaining ticks. This two-blue flow is a convex combination of integral flows between its floors and ceilings by network integrality. On each arc with $k$ remaining ticks the blue weight is $2\lfloor k/2\rfloor$ or $2\lceil k/2\rceil$, within one of $k$. At the old boundary every strict row is available.
+
+At output, with red on a unit of $3,1,1$, the blue means are $3/2,1/2$ on the other wires. Both roundings occur, giving the good row or an arrow. Red on the three leaves exactly one blue there and allows either mixed row. On $2,1,1,1$, red on one unit leaves one blue on the two and allows the other blue on either remaining unit. On $2,2,1$, red on the one gives delivery.
+\hd{Choosing slots}
+Supply three at the old heavy head $A$ and two at a pool feeding the old slots through one branch per block. Each branch has reference load the block size and leads to the unit arcs of that block. All these arcs have bounds $[0,1]$. Thus two distinct blocks supply slots. At a true source $A$ simply supply five. Withdraw three at the new heavy tail $B$. Keep the new unit arcs with bounds $[0,1]$ to private ends. Before choosing two end withdrawals let $m$ count ends in $S$ and put $\delta=D-2d$. Then
+\[
+ DK\ge 2m+\delta t,\quad K\equiv t\pmod2,\quad
+ t=[A\in S]-[B\in S]+\#\{\text{odd upper bounds entering }S\}.
+\]
+Compare $Db$ with twice the original divergence. The heavy or source gains $\delta$, the pool zero and $B$ loses $\delta$. Departures give $2x-DL\ge0$, entries $DU-2x\ge0$, at least $\delta$ for odd $U$. All $L$ are even. Thus $K\ge0$ since $t\ge-1$. At $K=0$, parity gives $t\ge0$, so $m=0$. At $m=D$, $DK\ge 2D-\delta>D$, so $K\ge2$. Hence $K+D-m\ge2$ in all cases.
+
+Send the ends to a drain asking for two by unit-capacity arcs. Force a specified end by lower bound one. Cuts including the drain need $K+D-m\ge2$, others need $K$ at least the number forced inside. This gives each good and mixed row.
+
+\hd{Why allow a third slot?} For arrows force two ends, withdraw only two at $B$ and add an optional unit arc from $B$ to the drain, now asking for three. With the drain inside, $K+D-m-2$ is unchanged. With it outside, $K$ gains $[B\in S]$. Only value-one sets excluding $B$ can obstruct a pair. There $t\ge1$ by parity, so $m\le d$. Use Lemma 2 and add uncovered singletons. If the optional arc is used the output is $3,1,1$. Otherwise it is $2,1,1,1$. Across blocks both arrows lift, since the heavy carries one blue either way. For delivery use fixed $2,2,1$ withdrawals. Then $DK\ge-\delta$ by the same comparison with the red end replacing $B$ and $m=0$. \sq
+
+\pg{05}{Above one half}{How many slots have a partner?}
+Now $2d>D$ and $n\ge3$. Two slots form a \emph{compatible pair} if both are good, or one is good and both arrows between them are available. Call the slots of these pairs \emph{endpoints}.
+\hl{\textbf{Condition.} Require all mixed rows and more than $c=D-d$ distinct endpoints. The graph on the endpoints is connected. Indeed every pair touches a good slot, and the good slots form a clique.}
+\begin{center}
+\begin{minipage}{.37\linewidth}\centering
+\begin{tikzpicture}[x=.75cm,y=.65cm]
+\draw[sea,thick] (0,0)--(1,0.55) (0,0)--(1,-.55);
+\node[circle,fill=sea,text=white,inner sep=2pt] at (0,0) {\small 1};
+\foreach \i/\x/\y in {2/1/.55,3/1/-.55,4/2.1/0,5/3.2/0}{
+\node[circle,draw=ink,fill=white,inner sep=2pt] at (\x,\y) {\small \i};}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.60\linewidth}\small
+For $(5,5,3)$ we need three endpoints. One good slot with two reciprocal partners suffices. Only mixed rows are required on the last two slots.
+\end{minipage}
+\end{center}
+\hd{Lemma 4. Every specified mixed row is attainable}
+Use two path counts at $A$, the old heavy head, and one at a common pool for all old slots, or three at the true source $A$. Request two at $B$, the new heavy tail, and one at the specified slot end. Omit the other new exits. On retained arcs use count bounds $\ell=[x\ge D]$, $u=1+[x>d]$.
+
+For count divergence $b$, the scaled cut deficit $D(b(S)+\ell(\inn S)-u(\out S))$ equals the correction $Db-\operatorname{div}x$ on $S$ less entry slacks $x-D\ell$ and departure slacks $Du-x$. Here $x$ denotes the retained original loads. Entries cost at least zero and departures at least $c$. Corrections are $c$ at $A$, zero at the pool, $-c$ at $B$, $1-D$ at the requested end and at most $D-1$ in total at omitted tails. Only a set containing $A$ but excluding $B$ could reach $D$. A path from $A$ to $B$ supplies a departure slack of at least $c$. Such a path exists from the source. With two heavy boundaries, $2h>N$ forces some reference path to use both. The deficit is below $D$, so integral counts exist.
+
+Mark the two-user input if present, the two-user output and each double on $x\le D$. Any two marks share a path in a three-path decomposition. They are therefore ordered in the DAG. Concatenate positive-count segments through them for red, then subtract this path and decompose the two blues. Every double needing red contains red. This uses an offered mixed input and gives the requested mixed output. \sq
+\hd{Lemma 5. The auxiliary statement, proved on pages 7--12}
+For integer demands $n,n,n-1$ with $n\ge3$, all mixed rows and \emph{one} compatible pair suffice to start an arbitrary integral segment. It delivers or gives all mixed rows and one compatible pair at a specified final interface. A true source suffices too.
+
+\hd{Proposition. The case $2d>D$}
+\emph{The Condition continues through every segment, and it suffices for delivery. A true source suffices too.}
+
+To prove this from Lemma 5, fix any $c$ new slots $Z$. We will keep $n$ new slots with at most one in $Z$ and, at an old interface, $n$ old slots including a compatible pair. Restricting to the kept inputs preserves their mixed rows and the chosen pair. Lemma 5 then provides an output pair. It lifts by Lemma 1 and has an endpoint outside $Z$. If at most $c$ endpoints existed, one choice of $Z$ would contain them all. Page 6 shows that such a selection exists.
+
+\pg{06}{Above one half}{Selecting a compatible input pair}
+\textbf{Lemma 6.} The selection on page 5 is feasible. The input selection also works for fixed delivery. The gate below prevents any specified $c$-set from containing a whole output pair.
+
+At $A$ supply $2n-1$ or $3n-1$ at a source. At $B$ withdraw $2n-1$. Send new slot tails to a drain of demand $n$ by unit arcs, routing those in $Z$ through a common gate of capacity one. At delivery use fixed withdrawals $n,n,n-1$ instead of $B$ and the drain. All new selection arcs have lower bound zero. Before adding old slot supplies let $u,v$ count old heads and new tails in $S$, with multiplicity. Take $u=0$ at a source and $v=0$ at delivery.
+\hd{The cut bound}
+Write $[a]$ for membership in $S$. Set $\alpha=[A]-[B]$, $\beta=2[A]-2[B]$. At a source replace $2[A]$ by $3[A]$. At delivery replace $[B]$ in $\alpha$ by the red indicator and $2[B]$ in $\beta$ by the sum of all three end indicators. Omitting both sets of slots for the moment gives
+\[
+ x(\out S)-x(\inn S)=D\beta-c\alpha+u-v,\qquad b(S)=n\beta-\alpha.
+\]
+The first identity uses the original internal loads. The second gives fixed auxiliary balance before adding the drain.
+
+For internal departures $U=ns-\epsilon$ and $x\le Ds-c\epsilon$ by page 3. On entries $L=n\ell$, $x\ge D\ell$. Put $j=\sum_{\out}s-\sum_{\inn}\ell-\beta$ and $w=\alpha-\sum_{\out}\epsilon\le1$. Thus $U(\out S)-L(\inn S)-b(S)=nj+w$ internally. Substitution in the first identity gives $u\le Dj+cw+v$.
+
+\hd{Accounting for the new slots} With the drain outside, let $e$ indicate that the gate vertex lies inside, and $y$ count departing slot arcs apart from the gate exit. Then $v\le y+ec$. Hence
+\[
+ R=nj+w+e+y,\qquad u\le Dj+c(w+e)+y .
+\]
+With the drain inside add the gate vertex if absent, which cannot increase $R$. Absorb $v\le D$ by increasing $j$ by one, matching the extra demand $n$. The same formulas then hold with $e=y=0$, as at delivery without the shift.
+
+If $j\ge0$, $D\le nc$ gives $u\le cR$. If $j<0$, then $u-R\le j(D-n)+2(c-1)\le0$ since $D-n\ge(n-1)(c-1)$ and $n\ge3$. Thus always $R\ge0$ and $u\le cR$.
+\hd{Forcing a pair}
+At a source this suffices. Otherwise attach a supply of $n$ with one unit arc per old slot to its head. For a desired pair set both lower bounds to one. Cuts containing the supply need $R+D-u\ge n$. This is immediate for $R\ge n$. Otherwise $R+D-u\ge D-(c-1)R\ge D-(n-1)(c-1)\ge n$. Other cuts need $R$ at least the number forced inside. Only a value-one set containing both can fail. Each such set contains at most $c$ old labels. If every compatible pair failed, connectivity and Lemma 2 would put all endpoints in one such set. This contradicts their number. Thus we can force some compatible pair, leaving the flow to select the remaining $n-2$ inputs. Lemmas 1, 4 and 5 now give continuation and delivery, which proves the Proposition. \sq
+
+\pg{07}{Proof of Lemma 5}{A single obstruction to ordinary rounding}
+Work at demands $n,n,n-1$ with $n\ge3$. Use page 2 to treat one layer. Here $D=n$, $d=n-1$ and $c=1$, so internal loads are below $2n-1$. Lemma 4 already gives all mixed rows. At the new interface two good slots would suffice, so assume there is at most one.
+\hd{Collect the exits}
+We use one of three targets, each with private terminal loads $n,n,n-1$ and one path requested at each end. The first is actual delivery. The other two test an interface with new heavy wire $H'$.
+
+\textbf{No good slot.} Split $H'$ into private ends of loads $n,n-1$. Collect the $n$ bad slots into the other $n$ end.
+
+\textbf{One good slot $t'$.} Feed $H'$ and $t'$ to a single vertex emitting two private $n$ arcs. Collect all bad slots at the remaining $n-1$ end. Postpone this collection to keep the bad slots distinct.
+
+\hd{How a solution to the test gives the rows} Use ordinary path counts $\lfloor x/n\rfloor,\lceil x/n\rceil$ as lower and upper bounds. On internal loads below $2n-1$ these bounds permit either colour on a singleton and either pair on a double. Use one fixed decomposition, then colour. At delivery colour by destination. If two paths use $H'$, give them both blues. Red goes to a bad slot, contradicting badness. Otherwise one path uses $H'$ and one uses $t'$. Keep $H'$ blue and exchange red between $t'$ and the \emph{same} bad slot on the third path. This gives the required compatible pair. Forget the collectors.
+\hd{Where ordinary counts can fail}
+At a true source supply three. Otherwise start two counts at the heavy head and one at a common pool feeding just the good slots. Omit the old bad inputs. Whichever good slot the counts select, its good and mixed rows allow all three red positions.
+
+In the scaled deficit of page 5 with factor $n$, ordinary slacks are nonnegative, vanishing only at multiples of $n$. The source or heavy head contributes $+1$, the pool gains the number of omitted slots, their heads lose one each, and the small terminal loses one. Total gains below $n$ suffice. This finishes unless there is a unique old good slot $t$.
+
+In that case start the third count directly at its head. A violating set must contain both starts (gains $1,n-1$), exclude all losses, and have every crossing divisible by $n$. Let $\leftside$ be the undirected component of the heavy head on retained arcs of loads not divisible by $n$. It stays inside the set and contains the head of $t$ by conservation modulo $n$. Otherwise its only supply would be $2n-1$, which is not a multiple of $n$, although every entering and leaving arc carries a multiple of $n$.
+
+The complement $\rightside$ contains every terminal (the $n$ ends are isolated in this component test). Restore the old bad inputs there. The sides now start with $2n$ and $n-1$ ticks respectively. Every crossing carries $n$. This includes the two separate private arcs from a collector, each of load $n$, whenever they cross.
+
+\pg{08}{The two sides}{When a partial routing suffices}
+\hd{A schedule independent of the users}
+One side is active and the other parked. Process whole vertices on the active side only, once their inputs are ready. A crossing can wait on its sending side at an identity vertex. Releasing it to the other side transfers its users unchanged. Keep delivery wires live. When $t'$ exists, postpone the bad-slot collector to the end. It feeds no return crossing. This keeps the original bad slot identifiable in both colourings.
+
+Start on $\leftside$. Exhaust its available work before releasing a crossing. The parked $\rightside$ holds only $n-1$ ticks, too few to send anything back. Some crossing must become ready. Otherwise run $\rightside$ as far as possible too. The first unprocessed vertex in topological order would have all its inputs, so no vertex would be left, although no tick has crossed to the terminals on $\rightside$. If $H'$ appears, use the final test below. Two ready crossings will also give a finish. Otherwise release the unique ready $n$.
+
+Now $\rightside$ holds $2n-1$ ticks and $\leftside$ holds $n$. The latter still has to send its remaining mass out but has exhausted its work. Thus $\rightside$ must return an $n$. Process up to the first such return and release it. Repeat. Each release spends a distinct crossing, so these turns cannot continue indefinitely.
+
+A \emph{checkpoint} is a time to inspect the table of all strict partial routings. Check the live wires at the start, at each creation of a \emph{large} wire (load at least $n$) on the active side, and just before and after each release. There can be two large wires only on $\leftside$, both of load $n$. Pages 9--12 show that this always finishes.
+\hd{Two ways to finish}
+A finish means that we can solve the target on page 7. Suppose the following starts allow every choice of which path is red. Use a parked wire $v$ once and start twice on the active side, either on a large wire $G$ and a different wire $j$, or twice on $G$ of load $g>n$. In the second case it suffices to have $\BB$ and $\BR$ on $G$, with the remaining user on $v$.
+
+Fix one count on every future crossing. Keep past transfers as they were. On a side let $b_0$ be fixed receipts minus fixed departures minus terminal withdrawals. Write $m(S)$ for live mass at heads in $S$. Ordinary bounds on remaining arcs give by conservation
+\[
+ U(\out S)-L(\inn S)-b_0(S)\ \ge\
+ (m(S)+[\text{small terminal in }S])/n .
+\]
+Here the fraction follows by replacing both bounds by $x/n$. On the entire side the right side is exactly two active starts or one parked start. Integrality covers one start at any positive wire. Both active starts together have mass above $n$, counting a repeated wire only once. All cuts pass. Glue, fix one decomposition and colour as on page 7. The prefix may change with the colour choice. Even if $v$ leads to $H'$ alone, $\BR$ on $G$ lets either outgoing path take red.
+\hd{If $G$ is $H'$ itself}
+On $\rightside$, $H'$ would use all $2n-1$ ticks and prevent the required return. On $\leftside$ it must meet $t'$ (in the no-good test it touches the small terminal through a nonmultiple). Until the collector fires, no $n$ can move in either direction. The other active tick must run alone to $t'$, and all parked mass runs to the bad collector. Thus with $H'$ blue only the exchange on $j,v$ is needed. Use one fixed path from $v$ in both rows. A double $\BB$ on $H'$ with red on $v$ already contradicts badness.
+
+\pg{09}{Between checkpoints}{One path and its residual graph}
+Compare consecutive checks within a turn. Call the old and new large wires $F,G$, with loads $f,g$. The same wire may continue. Call the other active inputs $i$ and outputs $j$. Either of two simultaneous large outputs can be $G$. Strip off the boundary wires, retaining their endpoints. A continuing wire uses a separate identity vertex. Zero-length paths are allowed. Every internal wire between checks is below $n$, so it may carry zero or one user of either colour. Give these arcs capacity one.
+
+Write $a$ for the head of $F$ and $b$ for the tail of $G$. First suppose there is a path $L$ from $a$ to $b$. Reverse just this path to get the residual graph. Use wire names for endpoints and define
+\[
+\begin{array}{ll}
+ I=\{i:i\leadsto b\text{ residually}\}, & J=\{j:a\leadsto j\text{ residually}\},\\
+ K=\{j:a\leadsto j\text{ originally}\}, & E=\text{the event }a\leadsto b\text{ residually}.
+\end{array}
+\]
+\hd{How to route two users}
+Augment the unit on $L$ and decompose in the original graph. The following pairs of starts and ends are feasible on the internal arcs.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Hypothesis & $E$ & $i\in I$ & $j\in J$ & $i\leadsto j$ residually\\\midrule
+Starts & $F,F$ & $F,i$ & $F,F$ & $F,i$\\
+Ends & $G,G$ & $G,G$ & $G,j$ & $G,j$\\\bottomrule
+\end{tabular}
+\end{center}
+In the last column fix one decomposition. It permutes the two active positions and leaves a parked position fixed, preserving the number of red choices.
+
+An input reaching $b$ originally reaches $a$ residually by meeting $L$ and going backwards. Likewise $b$ reaches every $j\in K$ residually via the last departure from $L$. Hence $I$ pairs with all of $K$, and $E$ implies $J=K$. For $J\subseteq K$ use the last contact with $L$. Similarly every $i\in I$ reaches $b$ originally.
+\hd{When $E$ fails}
+The region reachable from $a$ residually contains a proper initial part of $L$. Only the next path edge leaves it originally. That edge carries less than $n\le f$, so some other output lies inside. Thus $J\ne\varnothing$. Reversing the argument at $b$ gives $I\ne\varnothing$.
+
+The region reachable from $a$ and the region reaching $b$ are disjoint, since $E$ fails. For any $i\in I,j\in J$ augment along $i\leadsto b$ and $a\leadsto j$ simultaneously. No edge is used or cancelled twice. Decomposition gives internally edge-disjoint paths
+\[
+ F\longrightarrow G,\qquad i\longrightarrow G,\qquad F\longrightarrow j. \tag{1}
+\]
+Two internally edge-disjoint $F$--$G$ paths would imply $E$ by augmentation, so $i$ must go to $G$.
+
+If $I$ is empty, $E$ holds. No small input reaches $b$ originally, since it would reach $a$ residually. Thus $f\ge g$, and if $f=n$ then $g=n$ and $K$ is empty.
+
+\pg{10}{What to remember}{Two tables of available placements}
+At a check with one large wire $F$, let $V$ and $Y$ be the remaining wires on $\leftside$ and $\rightside$ respectively. Their side names stay fixed when $F$ transfers. Write $\dd(v)$ for $\BR$ on $F$ with blue on $v$. Let $\pp(i,j)$ list possible red positions when $F,i,j$ each carry one user. Write $\st$ for $F$. Every entry below is a requirement, so extra choices are harmless.
+\hd{Table A}
+Mark a unit $t\in V$. Put $X=V\setminus\{t\}$. Partition $Y=U\sqcup Z$ with a mark $q\in U$. Require $\dd(t)$ and all $\dd(u)$ for $u\in U$. Apply each column to all indicated indices $x\in X,u\in U,z\in Z$, independently.
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Pair & $t,q$ & $t,x$ & $x,u$ & $t,z$ & $u,z$ & $x,z$\\\midrule
+Red choices & $t,q$ & all & $\st,x$ & $\st,z$ & $\st,z$ & at least two\\\bottomrule
+\end{tabular}
+\end{center}
+For $f>n$ also require $\dd(v)$ for every parked $v$, and on an active $\leftside$ require $\BB$ on $F$ with red on $t$. Initially take $F$ the old heavy, $t$ the sole good slot, $q$ its compatible partner and $X=Z=\varnothing$. These are exactly the offered rows we need. Nothing is asked of a pair $t,u$ with $u\ne q$.
+\hd{Table B}
+Mark distinct $x,t\in V$ and $z\in Y$. Now $t$ need not be a unit. On an active $\leftside$ require $f=n$. Require $\dd(x),\dd(z)$ and
+\[
+ z\in\pp(v,z)\quad(v\in V),\qquad x\in\pp(x,z),\qquad \st\in\pp(t,z).
+\]
+Call $y\in Y$ passive if $x\notin\pp(x,y)$. For every passive $y$, each of $x$ and $z$ needs one row with red on $F$ or $y$,
+\[
+ \pp(v,y)\cap\{\st,y\}\ne\varnothing\qquad(v=x,z).
+\]
+When $\rightside$ moves, $F$ and $y$ are active. The choice may vary by pair and by checkpoint.
+\hd{Release or no connecting path}
+Both tables survive a release unchanged since $f=n$ there. If $F$ cannot reach $G$, their loads sum to at most the active mass. Hence both equal $n$ on $\leftside$. All small inputs feed $G$ and $F$ supplies every other output $j$. A path of one kind cannot meet a path of the other, or $F$ would reach $G$. Use $t$ or $x$ to $G$ and $F$ to $j$. With $q$ parked in A ($X$ has mass $n-1$), or $z$ in B, the two rows of choices together give all red positions, a finish. This covers a second large output appearing while $F$ stays live. Choose the newly created wire as $G$.
+\hd{Protection when $F$ reaches $G$}
+At $G=H'$ we may count formal red on $H'$ when testing a finish. Page 8 only uses the choices with $H'$ blue. An active small $i$ is protected if a parked $v$ has $\dd(v)$ and $v\in\pp(i,v)$. Barring a finish, $i$ cannot reach $b$ originally. Otherwise it pairs with any $j\in J$, putting red on $v$ while $\dd(v)$ gives both active choices. If $J$ is empty, $E$ holds and $K$ is empty. All of $F$ goes to $G$ and $i\in I$ adds mass, so $g>n$. The same rows supply both doubles on $G$, again a finish.
+
+\pg{11}{Continuing table A}{One argument for either active side}
+At each new checkpoint we must finish or recover one of the tables. Primes denote outputs, with $G$ replacing $F$. Both active choices on $G,j$ place red on either wire, keeping a third user elsewhere. At $H'$ apply the convention on page 10.
+\hd{Group the small inputs}
+Divide the active small inputs as follows. The marked input $r$ in the second group is protected by the parked mark $s$, since $\dd(s)$ holds and $s\in\pp(r,s)$.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Active side & First group $W$ & Second group & $r$ & $s$\\\midrule
+$\leftside$ & $X$ & $\{t\}$ & $t$ & $q$\\
+$\rightside$ & $Z$ & $U$ & $q$ & $t$\\\bottomrule
+\end{tabular}
+\end{center}
+Suppose $E$ holds or $I$ meets $W$. This covers $\leftside$ since $t$ cannot reach $G$. Put in $W'$ every $j\in K$ and every output reachable from $W$. Others are fed only by the second group. Any path to such an output avoids every path from $F$ or $W$, since an intersection would give reachability. Thus the new first group is $X'$ on $\leftside$ and $Z'$ on $\rightside$. We check its rows before assigning the new marks.
+\hd{Rows for each $j\in W'$}
+\textbf{Outside $K$}, run a path from $W$ beside $L$. \textbf{Inside $K$ with $i\in I\cap W$}, use the residual pairing $F,i\to G,j$. Either way the active positions are permuted, so both choices with $s$ survive. So do all three with $t$ on $\leftside$, both active choices with $u$ on $\leftside$ or $t,u$ on $\rightside$, and at least two choices for an $X,Z$ pair. Where needed add a disjoint path to a second-group output.
+
+\textbf{Inside $K$ otherwise}, $E$ gives $J=K$. Use $F,F\to G,j$ with $\dd(t)$ or $\dd(u)$ for both active choices. On $\leftside$, $I$ is empty so $f>n$ by page 9. Thus $\BB$ with red on $t$ gives the third choice and $\dd(z)$ supplies two choices with $z$. On $\rightside$ get two choices with parked $x$ via any $i\in I\subseteq U$ and $\pp(x,i)$, or if $I$ is empty use $f>n$ and $\dd(x)$.
+
+Every path from $r$ avoids $L$ by protection, so it can run beside $L$. If it reached $W'$ it would add red on $s$ and finish. On $\leftside$, only $t$ feeds its descendants. Positivity and integrality give just one unit descendant $\hat t$, excluding two simultaneous $n$ outputs. On $\rightside$ choose any descendant $q'$ of $q$. Copy the remaining rows along $L$ and paths from the second group. Use the same $q$-descendant throughout. At $H'$ the unit $\hat t$ runs to the final good slot $t'$, so the exchange of $\hat t,q$ suffices.
+\hd{Doubles}
+For $\dd'(t)$ and $\dd'(u)$, following descendants where active, use $E$ or merge $F,i$ into $G$ with $i\in I\cap W$ and red active. The path to a second-group output stays disjoint.
+For $g>n$ the remaining parked doubles are for $z\in Z$ on an active $\leftside$ or $x\in X$ on an active $\rightside$. If $I$ is nonempty, any $i\in I$ works for these. The corresponding pair has at least two choices, hence an active red. On $\leftside$, $\pp(t,i)$ also gives red on $\hat t$ with both blues on $G$. If $I$ is empty use $E$ and $f\ge g>n$. This proves A again.
+
+\pg{12}{The exceptional case}{One switch, then table B persists}
+\hd{Switching from A to B}
+Only $\rightside$ with $E$ false and $\varnothing\ne I\subseteq U$ remains. Choose $i\in I$, $j\in J$ and a parked $x\in X$ (the parked mass is $n$ and $t$ is a unit). We have $g=n$, since otherwise $\pp(x,i)$ gives both doubles on $G$ and finishes. Mark $z'=j$ in B. The three paths of (1) give the following rows.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Use & Paths retained & Result\\\midrule
+$\dd(i)$, red to $G$ & all three & $\dd'(j)$\\
+Red on $F$ with $x,i$ & $F,i\to G,G$ & $\dd'(x)$\\
+Red on $v$ or $F$ with $v,i$, $v\in X$ & $F\to j,\ i\to G$ & $v,j\in\pp'(v,j)$\\
+$\dd(t)$ & $F,F\to G,j$ & $\st,j\in\pp'(t,j)$\\\bottomrule
+\end{tabular}
+\end{center}
+Let $y'$ be a passive output. It is not in $K$, since pairing with $i$ puts red on $x$ there. Nor is it a descendant of $U$, by a path beside $L$. So $y'$ is fed only from $Z$. Take a path to it from $w\in Z$. This path avoids all paths from $F$ and $i$. With $x$ parked use it beside $L$. At most one of the two or more choices in $\pp(x,w)$ is red on $x$, so an active one remains. With $j$ use red on $w$ in $\pp(i,w)$, with $F\to j,\ i\to G$. These are the two choices required. We can forget $q$. Only $j$ on $\rightside$ and $x,t$ on $\leftside$ need marks now.
+\hd{Table B on $\leftside$}
+Every active small wire is protected by $z$. Thus $I$ is empty and $f=g=n$, with $E$ true and $K$ empty. Paths from $F$ to $G$ cannot meet any path from a small input. If $t$ and $x$ shared a descendant, their choices with $z$ would give all three red positions and finish. Mark a descendant of each. Copy the rows along these paths, using two paths for doubles. Every other output gets red on $z$ from any predecessor. Every previously nonpassive $y$ remains so via the chosen descendant of $x$. Hence any $y$ that is passive now was passive before, and its two choices copy. Two $n$ outputs are again impossible, and $g=n$ rules out $H'$ here.
+\hd{Table B on $\rightside$}
+Every nonpassive input, including $z$, is protected by $x$. Barring a finish, none of them reaches $G$, so $I$ contains only passive inputs. Each nonpassive input carries red on $x$ beside $L$ to all its descendants, which are therefore nonpassive.
+
+Fix a path from $z$ to an output $z'$. It meets no path ending at $G$ or at a passive output, since otherwise $z$ would reach that end. Copying the marked rows along this path and $L$ gives the three marked requirements for $x,t,z'$.
+
+It remains to find, for $v=x$ and $v=z'$, one active red choice on $G,y'$ for each passive output $y'$, and on $G,G$, which is $\dd'(v)$. If $y'\notin K$, it is fed only by passive inputs. Run a path from one of them beside $L$ and use its choice. For $G,G$ or $y'\in K$ pair $F$ with any $i\in I$ and use the choice for $i$. If $I$ is empty, use $F,F$ with $E$, $J=K$ and $\dd(v)$. For $v=z'$ take the choices for $z$ and add the path $z\to z'$. The two active positions may exchange. Either red choice suffices.
+
+Thus every check finishes or continues with A or B. The finite schedule on page 8 forces a finish, proving Lemma 5 and hence the theorem. \sq
+
+
+\pg{13}{Worked example}{When only one user can get through}
+Take $n=3$. Blue weighs three and red weighs two. The starting heavy wire has load five. Let $t$ be the only good slot, $q$ its reciprocal partner, and $i$ the remaining slot. Split the heavy wire into $F$ of load three and $x$ of load two. Release $F$ to $\rightside$. The wires $x,t$ stay parked on $\leftside$.
+
+On $\rightside$, split $F$ into $j$ and a wire of load two. Join the latter with $i$ to make $G$. The figure labels the reference loads. Wire $q$ passes through unchanged.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,every node/.style={font=\small}]
+\fill[light,rounded corners=5pt] (0,0) rectangle (11.5,3.8);
+\fill[soft!7,rounded corners=5pt] (0,-1.65) rectangle (11.5,-.15);
+\node[anchor=west,text=sea,font=\small\sffamily\bfseries] at (.24,3.43) {Active side O};
+\node[anchor=west,text=soft,font=\small\sffamily\bfseries] at (.24,-.86) {Parked side C};
+\draw[ink,thick,->] (1.7,2.76) node[left] {$F\ (3)$} -- (4,2.76);
+\draw[ink,thick,->] (4,2.76) -- (9.82,2.76) node[right] {$j\ (1)$};
+\draw[ink,thick,->] (1.7,1.36) node[left] {$i\ (1)$} -- (7.5,1.36);
+\draw[ink,thick,->] (7.5,1.36) -- (9.82,1.36) node[right] {$G\ (3)$};
+\draw[sea,ultra thick,->] (4,2.76) -- (7.5,1.36) node[midway,above,sloped,text=sea]{load $2$};
+\fill[ink] (4,2.76) circle (2.4pt) (7.5,1.36) circle (2.4pt);
+\draw[soft,->] (1.7,.49) node[left] {$q\ (1)$} -- (9.82,.49) node[right] {$q$};
+\draw[soft,->] (4.4,-.62) node[left] {$x\ (2)$} -- (9.82,-.62) node[right] {$x$};
+\draw[soft,->] (4.4,-1.22) node[left] {$t\ (1)$} -- (9.82,-1.22) node[right] {$t$};
+\end{tikzpicture}
+\end{center}
+
+The diagonal is the only route from $F$ to $G$. Two users there weigh at least five, giving error at least three. Thus $E$ fails. In the notation of page 9, $I=\{i\}$ and $J=\{j\}$. This is precisely the switch on page 12.
+
+\hd{Read the rows through the picture}
+The table gives one witness per line. As on page 10, $\st$ means red on the large wire, initially $F$ and then $G$. A user on $i$ always goes to $G$. Parked users stay put. The letter R denotes red and B denotes blue.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Before & Diagonal & On $j$ & After\\\midrule
+$\dd(i)$ & R & B & $\dd'(j)$\\
+$\st\in\pp(x,i)$ & R & empty & $\dd'(x)$\\
+$\st\in\pp(x,i)$ & empty & R & $j\in\pp'(x,j)$\\
+$x\in\pp(x,i)$ & empty & B & $x\in\pp'(x,j)$\\
+$\dd(t)$ & R & B & $\st\in\pp'(t,j)$\\
+$\dd(t)$ & B & R & $j\in\pp'(t,j)$\\\bottomrule
+\end{tabular}
+\end{center}
+Mark $x,t$ and $z'=j$ for Table B. The only other wire on $\rightside$ is $q$. It is nonpassive because $x\in\pp(x,q)$ survives by sending the blue on $F$ down the diagonal. This example illustrates the local implication. The general proof ends on page 12.
+
+
+\pg{14}{Context and verification}{What changes with strict error?}
+\hd{Relation to the earlier results}
+Morell and Skutella [1] asked for simultaneous lower and upper bounds with error at most the largest demand. The conjecture fails in general [3]. The December 16 threshold manuscript [2, Theorems 1.2 and 1.3] gives the non-strict bound for three destinations and a four-destination example with minimum error $347$ and largest demand $346$.
+
+Section 7 of [2] treats strictness with a unique largest demand. Section 9 asks about $d_1=d_2>d_3$. This is the case addressed by the table argument in this draft. The reductions on page 1 include equal demands and a unique maximum. We require no cost bound or convex decomposition into routings.
+
+\hd{Finding the paths}
+For rational data one can find a routing directly. Process vertices in topological order with private delivery arcs. Store the current wire of each of the three \emph{named} users and one predecessor per surviving placement. At each vertex, try every assignment of the arriving users to outgoing arcs. Check every outgoing arc, including empty ones, and keep only strict assignments. The source starts all three users.
+
+Equal placements have the same possible continuations. With $M$ arcs there are at most $M^3$ placements and at most $M^3$ assignments per placement at a vertex. This is polynomial. At the end require each user at its own delivery arc and trace back. The sweep checks a given instance independently of the argument for existence.
+
+\hd{Checklist for reviewing the transfer}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Situation & Page & Outcome\\\midrule
+The large wire is released & 10 & same table\\
+$F$ does not reach $G$ & 10 & finish\\
+$G$ is the new heavy wire $H'$ & 8, 11--12 & finish\\
+Table A, active $\leftside$ & 11 & A or finish\\
+Table A, active $\rightside$, $E$ holds or $I$ meets $Z$ & 11 & A or finish\\
+Table A, active $\rightside$, $E$ fails and $I\subseteq U$ & 12 & B or finish\\
+Table B, either side active & 12 & B or finish\\\bottomrule
+\end{tabular}
+\end{center}
+\hd{References and status}
+{\small
+[1] S. Morell and M. Skutella. \href{https://doi.org/10.1007/s10107-021-01704-4}{\emph{Single source unsplittable flows with arc-wise lower and upper bounds.}} Mathematical Programming 192, 477--496 (2022).
+
+[2] \href{https://github.com/vxnuaj/math-conjectures/blob/7c961277dd6c6fece2fe29448f8118c742622868/MorellSkutella/destination-threshold.pdf}{\emph{The exact destination threshold for two-sided single-source unsplittable flow rounding.}} Revision 3, 16 December 2026. Manuscript hosted by \texttt{vxnuaj} on GitHub.
+
+[3] K. Bérczi, S. Liu, V. Reis and J. Tarnawski. \href{https://arxiv.org/abs/2608.13983}{\emph{Weighted equitability and matroid-constrained discrepancy.}} arXiv 2608.13983 (2026), Theorem 17.
+
+\textbf{Status.} AI systems were used extensively in the reasoning, tests, writing and figures. This is a proposed proof awaiting independent human expert review.}
+\end{document}
